@@ -1,0 +1,1125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MIPLIB 2017 Sweep Report — miplib-1t-8s</title>
+<script>
+  // Standalone browser fallback: only inject default palette when opened outside T3 Code.
+  (function () {
+    const cs = getComputedStyle(document.documentElement);
+    if (!cs.getPropertyValue('--card').trim()) {
+      const style = document.createElement('style');
+      style.textContent = `
+        :root {
+          --background: #0d1117; --foreground: #e6edf3; --card: #161b22; --card-foreground: #e6edf3;
+          --secondary: #21262d; --secondary-foreground: #c9d1d9; --muted: #30363d; --muted-foreground: #8b949e;
+          --border: #30363d; --primary: #3b82f6; --primary-foreground: #ffffff;
+          --success: #22c55e; --warning: #f59e0b; --destructive: #ef4444; --info: #38bdf8;
+          --chart-1: #3b82f6; --chart-2: #06b6d4; --chart-3: #f59e0b; --chart-4: #a855f7;
+          --radius: 10px;
+          --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+          --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+        @media (prefers-color-scheme: light) {
+          :root {
+            --background: #f6f8fa; --foreground: #1f2328; --card: #ffffff; --card-foreground: #1f2328;
+            --secondary: #f0f3f6; --secondary-foreground: #24292f; --muted: #d8dee4; --muted-foreground: #59636e;
+            --border: #d0d7de; --primary: #2563eb; --primary-foreground: #ffffff;
+            --success: #16a34a; --warning: #d97706; --destructive: #dc2626; --info: #0284c7;
+            --chart-1: #2563eb; --chart-2: #0891b2; --chart-3: #d97706; --chart-4: #9333ea;
+          }
+        }
+        body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); max-width: 780px; margin: 0 auto; padding: 20px 16px 36px; }
+      `;
+      document.head.appendChild(style);
+    }
+  })();
+</script>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; line-height: 1.45; }
+  .report {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .header-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .header-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .report-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--foreground);
+  }
+  .report-sub {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--muted-foreground);
+  }
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    border: 1px solid var(--border);
+  }
+  .pill-ok {
+    background: color-mix(in srgb, var(--success) 15%, transparent);
+    color: var(--success);
+    border-color: color-mix(in srgb, var(--success) 35%, transparent);
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 580px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .two-col { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    color: var(--card-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .kpi {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .kpi-label {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted-foreground);
+  }
+  .kpi-value {
+    font-size: 20px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    line-height: 1.2;
+    color: var(--foreground);
+  }
+  .kpi-denom {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+  }
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--muted-foreground);
+  }
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 10px;
+    margin-bottom: 10px;
+  }
+  .section-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--foreground);
+  }
+  .section-sub {
+    margin: 0;
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+  }
+  .stacked-bar {
+    display: flex;
+    width: 100%;
+    height: 26px;
+    border-radius: 6px;
+    overflow: hidden;
+    gap: 2px;
+  }
+  .seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: var(--font-mono);
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .seg-muted {
+    background: color-mix(in srgb, var(--muted-foreground) 34%, var(--card));
+    color: var(--foreground);
+  }
+  .swatch-muted {
+    background: color-mix(in srgb, var(--muted-foreground) 40%, var(--card));
+    border: 1px solid var(--border);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-top: 8px;
+    font-size: 11.5px;
+    color: var(--foreground);
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .swatch {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .callout {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: calc(var(--radius) - 2px);
+    background: var(--secondary);
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--secondary-foreground);
+    border-left: 3px solid var(--primary);
+  }
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.91em;
+    padding: 0 4px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--foreground) 9%, transparent);
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  .tab-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted-foreground);
+    padding: 4px 10px;
+    border-radius: calc(var(--radius) - 3px);
+    font-size: 11.5px;
+    font-family: var(--font-sans);
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border-color: var(--primary);
+    font-weight: 600;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .search-input {
+    flex: 1 1 160px;
+    min-width: 140px;
+    padding: 5px 9px;
+    border-radius: calc(var(--radius) - 3px);
+    border: 1px solid var(--border);
+    background: var(--secondary);
+    color: var(--foreground);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    outline: none;
+  }
+  .search-input:focus {
+    border-color: var(--ring, var(--primary));
+  }
+  .filter-select {
+    padding: 5px 8px;
+    border-radius: calc(var(--radius) - 3px);
+    border: 1px solid var(--border);
+    background: var(--secondary);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+  }
+  .count-note {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--muted-foreground);
+    margin-left: auto;
+  }
+  .table-wrap {
+    overflow: auto;
+    max-height: 290px;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) - 3px);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+    font-family: var(--font-mono);
+  }
+  th, td {
+    text-align: left;
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  thead th {
+    position: sticky;
+    top: 0;
+    background: var(--secondary);
+    color: var(--muted-foreground);
+    font-weight: 600;
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    z-index: 1;
+  }
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable:hover { color: var(--foreground); }
+  td.num, th.num { text-align: right; }
+  tbody tr:last-child td { border-bottom: none; }
+  .badge {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 600;
+    font-family: var(--font-mono);
+  }
+  .b-opt { background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success); }
+  .b-inf { background: color-mix(in srgb, var(--chart-4) 18%, transparent); color: var(--chart-4); }
+  .b-sol { background: color-mix(in srgb, var(--chart-1) 16%, transparent); color: var(--chart-1); }
+  .b-dual { background: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning); }
+  .b-none { background: var(--secondary); color: var(--muted-foreground); }
+</style>
+</head>
+<body>
+<div class="report">
+  <div class="header-meta">
+    <div class="header-top">
+      <h1 class="report-title">MIPLIB 2017 Sweep — <code>miplib-1t-8s</code></h1>
+      <span class="report-sub">2026-12-01 00:19–00:28 UTC</span>
+    </div>
+    <div class="pills">
+      <span class="pill pill-ok">240 / 240 done · 0 failed</span>
+      <span class="pill pill-ok">0 ref mismatches</span>
+      <span class="pill">HiGHS 1.16.0</span>
+      <span class="pill">4 cores × 1 thread</span>
+      <span class="pill">8s solve · 60s job limit</span>
+      <span class="pill">240/240 status match vs prior run</span>
+    </div>
+  </div>
+
+  <section class="kpi-grid">
+    <div class="card kpi">
+      <span class="kpi-label">Proven Solved</span>
+      <span class="kpi-value" style="color:var(--success);">20 <span class="kpi-denom">/ 240</span></span>
+      <span class="kpi-sub">19 optimal · 1 infeasible (8.3%)</span>
+    </div>
+    <div class="card kpi">
+      <span class="kpi-label">Feasible Found</span>
+      <span class="kpi-value" style="color:var(--chart-1);">155 <span class="kpi-denom">/ 240</span></span>
+      <span class="kpi-sub">64.6% · 136 time-limit + 19 opt</span>
+    </div>
+    <div class="card kpi">
+      <span class="kpi-label">Median True Error</span>
+      <span class="kpi-value" style="color:var(--chart-4);">9.25%</span>
+      <span class="kpi-sub">vs 23.07% reported gap · 19 at opt</span>
+    </div>
+    <div class="card kpi">
+      <span class="kpi-label">Sweep Wall Time</span>
+      <span class="kpi-value">9m 11s</span>
+      <span class="kpi-sub">551.3s · 3.88× worker eff.</span>
+    </div>
+  </section>
+
+  <!-- 1. Outcome Breakdown -->
+  <section class="card">
+    <div class="section-head">
+      <h2 class="section-title">1. Outcome Breakdown &amp; Reference Check</h2>
+      <span class="section-sub">Verified against <code>miplib2017.solu</code> (232 opt, 8 inf) · 236/240 bit-identical objectives vs prior 60s run</span>
+    </div>
+    <div class="stacked-bar" role="img" aria-label="Outcome breakdown across 240 instances">
+      <div class="seg" style="width:7.92%; background:var(--success);" title="Optimal: 19">19</div>
+      <div class="seg" style="width:0.42%; background:var(--chart-4); min-width:3px;" title="Infeasible: 1"></div>
+      <div class="seg" style="width:56.67%; background:var(--chart-1);" title="Time limit, feasible solution: 136">136 (56.7%)</div>
+      <div class="seg" style="width:19.58%; background:var(--warning);" title="Time limit, dual bound only: 47">47</div>
+      <div class="seg seg-muted" style="width:15.42%;" title="Time limit, no solution or dual bound: 37">37</div>
+    </div>
+    <div class="legend">
+      <span class="legend-item"><span class="swatch" style="background:var(--success);"></span>Optimal (19)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--chart-4);"></span>Infeasible (1)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--chart-1);"></span>TL · Feasible (136)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--warning);"></span>TL · Dual Only (47)</span>
+      <span class="legend-item"><span class="swatch swatch-muted"></span>TL · No Bound (37)</span>
+    </div>
+    <div class="callout">
+      <strong>Clean sweep:</strong> Zero worker timeouts or solver errors across all 240 jobs. All 19 proven optimal solutions match the MIPLIB reference within <code>1e-4</code>; 1 of 8 known-infeasible instances (<code>neos859080</code>) was proven infeasible in 0.13s, and the other 7 hit time limit with no false feasible solutions.
+    </div>
+  </section>
+
+  <!-- 2. Primal Quality vs Reported MIP Gap -->
+  <section class="card">
+    <div class="section-head">
+      <h2 class="section-title">2. Primal Error vs. Reported MIP Gap (136 Feasible Time-Limit Instances)</h2>
+      <span class="section-sub">Median true error 9.25% vs median reported gap 23.07%</span>
+    </div>
+    <div class="legend" style="margin-top:0; margin-bottom:6px;">
+      <span class="legend-item"><span class="swatch" style="background:var(--success);"></span>True Relative Error vs MIPLIB Reference Optimum</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--chart-4);"></span>HiGHS Reported MIP Gap (Primal vs Dual Bound)</span>
+    </div>
+    <svg viewBox="0 0 680 205" width="100%" height="205" role="img" aria-label="True relative error versus reported MIP gap across 136 feasible time-limit instances"><line x1="34" y1="171.0" x2="668" y2="171.0" stroke="var(--border)" stroke-width="1" /><text x="27" y="174.5" text-anchor="end" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">0</text><line x1="34" y1="133.8" x2="668" y2="133.8" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3"/><text x="27" y="137.3" text-anchor="end" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">15</text><line x1="34" y1="96.5" x2="668" y2="96.5" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3"/><text x="27" y="100.0" text-anchor="end" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">30</text><line x1="34" y1="59.3" x2="668" y2="59.3" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3"/><text x="27" y="62.8" text-anchor="end" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">45</text><line x1="34" y1="22.0" x2="668" y2="22.0" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3"/><text x="27" y="25.5" text-anchor="end" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">60</text><rect x="56.3" y="123.8" width="28" height="47.2" fill="var(--success)" rx="3"><title>≤ 0.05%: 19 instances (True error vs MIPLIB ref)</title></rect><text x="70.3" y="119.3" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground)" font-family="var(--font-mono)">19</text><rect x="89.3" y="166.0" width="28" height="5.0" fill="var(--chart-4)" rx="3"><title>≤ 0.05%: 2 instances (HiGHS reported MIP gap)</title></rect><text x="103.3" y="161.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground)" font-family="var(--font-mono)">2</text><text x="86.8" y="191" text-anchor="middle" font-size="10.5" fill="var(--foreground)" font-family="var(--font-mono)">≤ 0.05%</text><rect x="162.0" y="133.8" width="28" height="37.3" fill="var(--success)" rx="3"><title>0.05–1%: 15 instances (True error vs MIPLIB ref)</title></rect><text x="176.0" y="129.3" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground)" font-family="var(--font-mono)">15</text><rect x="195.0" y="156.1" width="28" height="14.9" fill="var(--chart-4)" rx="3"><title>0.05–1%: 6 instances (HiGHS reported MIP gap)</title></rect><text x="209.0" y="151.6" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground)" font-family="var(--font-mono)">6</text><text x="192.5" y="191" text-anchor="middle" font-size="10.5" fill="var(--foreground)" font-family="var(--font-mono)">0.05–1%</text><rect x="267.7" y="126.3" width="28" height="44.7" fill="var(--success)" rx="3"><title>1–5%: 18 instances (True error vs MIPLIB ref)</title></rect><text x="281.7" y="121.8" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground)" font-family="var(--font-mono)">18</text><rect x="300.7" y="111.4" width="28" height="59.6" fill="var(--chart-4)" rx="3"><title>1–5%: 24 instances (HiGHS reported MIP gap)</title></rect><text x="314.7" y="106.9" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground)" font-family="var(--font-mono)">24</text><text x="298.2" y="191" text-anchor="middle" font-size="10.5" fill="var(--foreground)" font-family="var(--font-mono)">1–5%</text><rect x="373.3" y="74.1" width="28" height="96.9" fill="var(--success)" rx="3"><title>5–25%: 39 instances (True error vs MIPLIB ref)</title></rect><text x="387.3" y="69.6" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground)" font-family="var(--font-mono)">39</text><rect x="406.3" y="79.1" width="28" height="91.9" fill="var(--chart-4)" rx="3"><title>5–25%: 37 instances (HiGHS reported MIP gap)</title></rect><text x="420.3" y="74.6" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground)" font-family="var(--font-mono)">37</text><text x="403.8" y="191" text-anchor="middle" font-size="10.5" fill="var(--foreground)" font-family="var(--font-mono)">5–25%</text><rect x="479.0" y="121.3" width="28" height="49.7" fill="var(--success)" rx="3"><title>25–100%: 20 instances (True error vs MIPLIB ref)</title></rect><text x="493.0" y="116.8" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground)" font-family="var(--font-mono)">20</text><rect x="512.0" y="34.4" width="28" height="136.6" fill="var(--chart-4)" rx="3"><title>25–100%: 55 instances (HiGHS reported MIP gap)</title></rect><text x="526.0" y="29.9" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground)" font-family="var(--font-mono)">55</text><text x="509.5" y="191" text-anchor="middle" font-size="10.5" fill="var(--foreground)" font-family="var(--font-mono)">25–100%</text><rect x="584.7" y="108.9" width="28" height="62.1" fill="var(--success)" rx="3"><title>> 100% / ∞: 25 instances (True error vs MIPLIB ref)</title></rect><text x="598.7" y="104.4" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground)" font-family="var(--font-mono)">25</text><rect x="617.7" y="141.2" width="28" height="29.8" fill="var(--chart-4)" rx="3"><title>> 100% / ∞: 12 instances (HiGHS reported MIP gap)</title></rect><text x="631.7" y="136.7" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground)" font-family="var(--font-mono)">12</text><text x="615.2" y="191" text-anchor="middle" font-size="10.5" fill="var(--foreground)" font-family="var(--font-mono)">&gt; 100% / ∞</text></svg>
+    <div class="callout">
+      <strong>Dual-bound lag:</strong> <strong>19</strong> time-limit instances already reached the exact known optimum (&le;0.05% error), <strong>34</strong> are within 1%, and <strong>52 (38.2%)</strong> are within 5% — only waiting for dual bounds to close. Two instances (<code>reblock115</code>, <code>opm2-z10-s4</code>) report <code>null</code> gap at objective <code>0</code>.
+    </div>
+  </section>
+
+  <!-- 3. Cumulative Solved Curve + B&B Tree Depth -->
+  <section class="two-col">
+    <div class="card">
+      <div class="section-head">
+        <h2 class="section-title">3. Proven Solved Profile</h2>
+        <span class="section-sub">14/19 optimal at &le;1 node</span>
+      </div>
+      <svg viewBox="0 0 328 180" width="100%" height="180" role="img" aria-label="Cumulative instances proven solved over the 8 second solve budget"><line x1="30" y1="150.0" x2="314" y2="150.0" stroke="var(--border)" stroke-width="1" /><text x="24" y="153.5" text-anchor="end" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">0</text><line x1="30" y1="116.5" x2="314" y2="116.5" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3"/><text x="24" y="120.0" text-anchor="end" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">5</text><line x1="30" y1="83.0" x2="314" y2="83.0" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3"/><text x="24" y="86.5" text-anchor="end" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">10</text><line x1="30" y1="49.5" x2="314" y2="49.5" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3"/><text x="24" y="53.0" text-anchor="end" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">15</text><line x1="30" y1="16.0" x2="314" y2="16.0" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3"/><text x="24" y="19.5" text-anchor="end" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">20</text><line x1="30.0" y1="16" x2="30.0" y2="150" stroke="var(--border)" stroke-width="1" /><text x="30.0" y="168" text-anchor="middle" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">0s</text><line x1="101.0" y1="16" x2="101.0" y2="150" stroke="var(--border)" stroke-width="1" stroke-dasharray="2,3" opacity="0.6"/><text x="101.0" y="168" text-anchor="middle" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">2s</text><line x1="172.0" y1="16" x2="172.0" y2="150" stroke="var(--border)" stroke-width="1" stroke-dasharray="2,3" opacity="0.6"/><text x="172.0" y="168" text-anchor="middle" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">4s</text><line x1="243.0" y1="16" x2="243.0" y2="150" stroke="var(--border)" stroke-width="1" stroke-dasharray="2,3" opacity="0.6"/><text x="243.0" y="168" text-anchor="middle" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">6s</text><line x1="314.0" y1="16" x2="314.0" y2="150" stroke="var(--border)" stroke-width="1" stroke-dasharray="2,3" opacity="0.6"/><text x="314.0" y="168" text-anchor="middle" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">8s</text><path d="M 30.0 150.0 L 31.3 150.0 L 31.3 143.3 L 34.7 143.3 L 34.7 136.6 L 45.9 136.6 L 45.9 129.9 L 47.3 129.9 L 47.3 123.2 L 64.0 123.2 L 64.0 116.5 L 78.9 116.5 L 78.9 109.8 L 114.3 109.8 L 114.3 103.1 L 117.4 103.1 L 117.4 96.4 L 127.6 96.4 L 127.6 89.7 L 143.5 89.7 L 143.5 83.0 L 145.6 83.0 L 145.6 76.3 L 180.9 76.3 L 180.9 69.6 L 187.0 69.6 L 187.0 62.9 L 212.0 62.9 L 212.0 56.2 L 234.8 56.2 L 234.8 49.5 L 247.5 49.5 L 247.5 42.8 L 265.9 42.8 L 265.9 36.1 L 266.3 36.1 L 266.3 29.4 L 276.5 29.4 L 276.5 22.7 L 301.6 22.7 L 301.6 16.0 L 314.0 16.0 L 314.0 150.0 Z" fill="var(--success)" opacity="0.14"/><path d="M 30.0 150.0 L 31.3 150.0 L 31.3 143.3 L 34.7 143.3 L 34.7 136.6 L 45.9 136.6 L 45.9 129.9 L 47.3 129.9 L 47.3 123.2 L 64.0 123.2 L 64.0 116.5 L 78.9 116.5 L 78.9 109.8 L 114.3 109.8 L 114.3 103.1 L 117.4 103.1 L 117.4 96.4 L 127.6 96.4 L 127.6 89.7 L 143.5 89.7 L 143.5 83.0 L 145.6 83.0 L 145.6 76.3 L 180.9 76.3 L 180.9 69.6 L 187.0 69.6 L 187.0 62.9 L 212.0 62.9 L 212.0 56.2 L 234.8 56.2 L 234.8 49.5 L 247.5 49.5 L 247.5 42.8 L 265.9 42.8 L 265.9 36.1 L 266.3 36.1 L 266.3 29.4 L 276.5 29.4 L 276.5 22.7 L 301.6 22.7 L 301.6 16.0 L 314.0 16.0" fill="none" stroke="var(--success)" stroke-width="2" stroke-linejoin="round"/><circle cx="31.3" cy="143.3" r="3" fill="var(--success)" stroke="var(--card)" stroke-width="1"><title>sp150x300d (optimal): 0.036s, 1 nodes</title></circle><circle cx="34.7" cy="136.6" r="3" fill="var(--chart-4)" stroke="var(--card)" stroke-width="1"><title>neos859080 (infeasible): 0.132s, 0 nodes</title></circle><circle cx="45.9" cy="129.9" r="3" fill="var(--success)" stroke="var(--card)" stroke-width="1"><title>p200x1188c (optimal): 0.448s, 1 nodes</title></circle><circle cx="47.3" cy="123.2" r="3" fill="var(--success)" stroke="var(--card)" stroke-width="1"><title>drayage-100-23 (optimal): 0.488s, 1 nodes</title></circle><circle cx="64.0" cy="116.5" r="3" fill="var(--success)" stroke="var(--card)" stroke-width="1"><title>neos-827175 (optimal): 0.957s, 1 nodes</title></circle><circle cx="78.9" cy="109.8" r="3" fill="var(--success)" stroke="var(--card)" stroke-width="1"><title>drayage-25-23 (optimal): 1.379s, 1 nodes</title></circle><circle cx="114.3" cy="103.1" r="3" fill="var(--success)" stroke="var(--card)" stroke-width="1"><title>exp-1-500-5-5 (optimal): 2.374s, 1 nodes</title></circle><circle cx="117.4" cy="96.4" r="3" fill="var(--success)" stroke="var(--card)" stroke-width="1"><title>neos-3381206-awhea (optimal): 2.461s, 282 nodes</title></circle><circle cx="127.6" cy="89.7" r="3" fill="var(--success)" stroke="var(--card)" stroke-width="1"><title>ex9 (optimal): 2.748s, 0 nodes</title></circle><circle cx="143.5" cy="83.0" r="3" fill="var(--success)" stroke="var(--card)" stroke-width="1"><title>ns1116954 (optimal): 3.196s, 1 nodes</title></circle><circle cx="145.6" cy="76.3" r="3" fill="var(--success)" stroke="var(--card)" stroke-width="1"><title>neos8 (optimal): 3.255s, 1 nodes</title></circle><circle cx="180.9" cy="69.6" r="3" fill="var(--success)" stroke="var(--card)" stroke-width="1"><title>neos17 (optimal): 4.251s, 349 nodes</title></circle><circle cx="187.0" cy="62.9" r="3" fill="var(--success)" stroke="var(--card)" stroke-width="1"><title>nu25-pr12 (optimal): 4.422s, 33 nodes</title></circle><circle cx="212.0" cy="56.2" r="3" fill="var(--success)" stroke="var(--card)" stroke-width="1"><title>enlight_hard (optimal): 5.128s, 1238 nodes</title></circle><circle cx="234.8" cy="49.5" r="3" fill="var(--success)" stroke="var(--card)" stroke-width="1"><title>neos-2987310-joes (optimal): 5.768s, 1 nodes</title></circle><circle cx="247.5" cy="42.8" r="3" fill="var(--success)" stroke="var(--card)" stroke-width="1"><title>neos-1122047 (optimal): 6.127s, 1 nodes</title></circle><circle cx="265.9" cy="36.1" r="3" fill="var(--success)" stroke="var(--card)" stroke-width="1"><title>physiciansched6-2 (optimal): 6.645s, 1 nodes</title></circle><circle cx="266.3" cy="29.4" r="3" fill="var(--success)" stroke="var(--card)" stroke-width="1"><title>neos-3083819-nubu (optimal): 6.656s, 429 nodes</title></circle><circle cx="276.5" cy="22.7" r="3" fill="var(--success)" stroke="var(--card)" stroke-width="1"><title>uccase12 (optimal): 6.943s, 1 nodes</title></circle><circle cx="301.6" cy="16.0" r="3" fill="var(--success)" stroke="var(--card)" stroke-width="1"><title>neos-960392 (optimal): 7.650s, 1 nodes</title></circle></svg>
+    </div>
+    <div class="card">
+      <div class="section-head">
+        <h2 class="section-title">4. B&amp;B Tree Depth</h2>
+        <span class="section-sub">63.3% at node 0 · max 85,039</span>
+      </div>
+      <svg viewBox="0 0 328 180" width="100%" height="180" role="img" aria-label="Branch and bound node count distribution across all 240 instances"><line x1="32" y1="150.0" x2="320" y2="150.0" stroke="var(--border)" stroke-width="1" /><text x="26" y="153.5" text-anchor="end" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">0</text><line x1="32" y1="117.0" x2="320" y2="117.0" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3"/><text x="26" y="120.5" text-anchor="end" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">40</text><line x1="32" y1="84.0" x2="320" y2="84.0" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3"/><text x="26" y="87.5" text-anchor="end" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">80</text><line x1="32" y1="51.0" x2="320" y2="51.0" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3"/><text x="26" y="54.5" text-anchor="end" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">120</text><line x1="32" y1="18.0" x2="320" y2="18.0" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3"/><text x="26" y="21.5" text-anchor="end" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">160</text><rect x="42.0" y="24.6" width="28" height="125.4" fill="var(--warning)" rx="3"><title>0 (root): 152 instances (63.3%)</title></rect><text x="56.0" y="20.1" text-anchor="middle" font-size="10" font-weight="600" fill="var(--foreground)" font-family="var(--font-mono)">152</text><text x="56.0" y="168" text-anchor="middle" font-size="9.5" fill="var(--muted-foreground)" font-family="var(--font-mono)">0 (root)</text><rect x="90.0" y="135.2" width="28" height="14.8" fill="var(--chart-2)" rx="3"><title>1: 18 instances (7.5%)</title></rect><text x="104.0" y="130.7" text-anchor="middle" font-size="10" font-weight="600" fill="var(--foreground)" font-family="var(--font-mono)">18</text><text x="104.0" y="168" text-anchor="middle" font-size="9.5" fill="var(--muted-foreground)" font-family="var(--font-mono)">1</text><rect x="138.0" y="136.0" width="28" height="14.0" fill="var(--chart-1)" rx="3"><title>2–100: 17 instances (7.1%)</title></rect><text x="152.0" y="131.5" text-anchor="middle" font-size="10" font-weight="600" fill="var(--foreground)" font-family="var(--font-mono)">17</text><text x="152.0" y="168" text-anchor="middle" font-size="9.5" fill="var(--muted-foreground)" font-family="var(--font-mono)">2–100</text><rect x="186.0" y="123.6" width="28" height="26.4" fill="var(--chart-1)" rx="3"><title>101–1k: 32 instances (13.3%)</title></rect><text x="200.0" y="119.1" text-anchor="middle" font-size="10" font-weight="600" fill="var(--foreground)" font-family="var(--font-mono)">32</text><text x="200.0" y="168" text-anchor="middle" font-size="9.5" fill="var(--muted-foreground)" font-family="var(--font-mono)">101–1k</text><rect x="234.0" y="138.4" width="28" height="11.5" fill="var(--chart-4)" rx="3"><title>1k–10k: 14 instances (5.8%)</title></rect><text x="248.0" y="133.9" text-anchor="middle" font-size="10" font-weight="600" fill="var(--foreground)" font-family="var(--font-mono)">14</text><text x="248.0" y="168" text-anchor="middle" font-size="9.5" fill="var(--muted-foreground)" font-family="var(--font-mono)">1k–10k</text><rect x="282.0" y="144.2" width="28" height="5.8" fill="var(--success)" rx="3"><title>> 10k: 7 instances (2.9%)</title></rect><text x="296.0" y="139.7" text-anchor="middle" font-size="10" font-weight="600" fill="var(--foreground)" font-family="var(--font-mono)">7</text><text x="296.0" y="168" text-anchor="middle" font-size="9.5" fill="var(--muted-foreground)" font-family="var(--font-mono)">&gt; 10k</text></svg>
+    </div>
+  </section>
+
+  <!-- 4. Slowest Jobs: Load vs Solve vs Overshoot -->
+  <section class="card">
+    <div class="section-head">
+      <h2 class="section-title">5. Slowest Jobs — MPS Load vs. 8s Budget vs. HiGHS Overshoot (Top 14)</h2>
+      <span class="section-sub">34/34 overshoots (&gt;8.5s) occurred at B&amp;B node 0 · green = feasible solution</span>
+    </div>
+    <div class="legend" style="margin-top:0; margin-bottom:6px;">
+      <span class="legend-item"><span class="swatch" style="background:var(--chart-4);"></span>MPS Load (max 13.18s on <code>square47</code>)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--chart-1);"></span>Solve &le; 8s Budget</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--warning);"></span>HiGHS Overshoot &gt; 8s (max +35.59s on <code>ns1760995</code>)</span>
+    </div>
+    <svg viewBox="0 0 680 336" width="100%" height="336" role="img" aria-label="Top 14 slowest jobs decomposed by MPS load time, 8 second solve budget, and HiGHS overshoot"><line x1="148.0" y1="14" x2="148.0" y2="312" stroke="var(--border)" stroke-width="1"  opacity="1"/><text x="148.0" y="329" text-anchor="middle" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">0s</text><line x1="224.0" y1="14" x2="224.0" y2="312" stroke="var(--destructive)" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.7"/><text x="224.0" y="329" text-anchor="middle" font-size="10" fill="var(--destructive)" font-family="var(--font-mono)">8s</text><line x1="338.0" y1="14" x2="338.0" y2="312" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3" opacity="1"/><text x="338.0" y="329" text-anchor="middle" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">20s</text><line x1="433.0" y1="14" x2="433.0" y2="312" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3" opacity="1"/><text x="433.0" y="329" text-anchor="middle" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">30s</text><line x1="528.0" y1="14" x2="528.0" y2="312" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3" opacity="1"/><text x="528.0" y="329" text-anchor="middle" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">40s</text><text x="224.0" y="11" text-anchor="middle" font-size="9" font-weight="600" fill="var(--destructive)" font-family="var(--font-mono)">8s limit</text><text x="140" y="29.5" text-anchor="end" font-size="10.5" fill="var(--foreground)" font-family="var(--font-mono)">ns1760995</text><rect x="148.0" y="20.0" width="14.5" height="13" fill="var(--chart-4)" rx="1.5"><title>ns1760995 load: 1.52s</title></rect><rect x="162.5" y="20.0" width="76.0" height="13" fill="var(--chart-1)" rx="1.5"><title>ns1760995 budgeted solve: 8.00s</title></rect><rect x="238.5" y="20.0" width="338.1" height="13" fill="var(--warning)" rx="1.5"><title>ns1760995 HiGHS overshoot >8s: +35.59s (total solve 43.59s)</title></rect><text x="582.6" y="29.5" text-anchor="start" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">45.3s</text><text x="140" y="50.5" text-anchor="end" font-size="10.5" fill="var(--foreground)" font-family="var(--font-mono)">eilA101-2</text><rect x="148.0" y="41.0" width="3.5" height="13" fill="var(--chart-4)" rx="1.5"><title>eilA101-2 load: 0.37s</title></rect><rect x="151.5" y="41.0" width="76.0" height="13" fill="var(--chart-1)" rx="1.5"><title>eilA101-2 budgeted solve: 8.00s</title></rect><rect x="227.5" y="41.0" width="228.4" height="13" fill="var(--warning)" rx="1.5"><title>eilA101-2 HiGHS overshoot >8s: +24.04s (total solve 32.04s)</title></rect><text x="462.0" y="50.5" text-anchor="start" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">32.6s</text><text x="140" y="71.5" text-anchor="end" font-size="10.5" fill="var(--foreground)" font-family="var(--font-mono)">neos-662469</text><rect x="148.0" y="62.0" width="1.0" height="13" fill="var(--chart-4)" rx="1.5"><title>neos-662469 load: 0.11s</title></rect><rect x="149.0" y="62.0" width="76.0" height="13" fill="var(--chart-1)" rx="1.5"><title>neos-662469 budgeted solve: 8.00s</title></rect><rect x="225.0" y="62.0" width="225.5" height="13" fill="var(--warning)" rx="1.5"><title>neos-662469 HiGHS overshoot >8s: +23.73s (total solve 31.73s)</title></rect><text x="456.5" y="71.5" text-anchor="start" font-size="10" fill="var(--success)" font-family="var(--font-mono)">32.0s · sol</text><text x="140" y="92.5" text-anchor="end" font-size="10.5" fill="var(--foreground)" font-family="var(--font-mono)">neos-3402454-bohle</text><rect x="148.0" y="83.0" width="86.6" height="13" fill="var(--chart-4)" rx="1.5"><title>neos-3402454-bohle load: 9.11s</title></rect><rect x="234.6" y="83.0" width="76.0" height="13" fill="var(--chart-1)" rx="1.5"><title>neos-3402454-bohle budgeted solve: 8.00s</title></rect><rect x="310.6" y="83.0" width="78.1" height="13" fill="var(--warning)" rx="1.5"><title>neos-3402454-bohle HiGHS overshoot >8s: +8.22s (total solve 16.22s)</title></rect><text x="394.7" y="92.5" text-anchor="start" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">25.9s</text><text x="140" y="113.5" text-anchor="end" font-size="10.5" fill="var(--foreground)" font-family="var(--font-mono)">neos-4532248-waihi</text><rect x="148.0" y="104.0" width="4.4" height="13" fill="var(--chart-4)" rx="1.5"><title>neos-4532248-waihi load: 0.47s</title></rect><rect x="152.4" y="104.0" width="76.0" height="13" fill="var(--chart-1)" rx="1.5"><title>neos-4532248-waihi budgeted solve: 8.00s</title></rect><rect x="228.4" y="104.0" width="157.7" height="13" fill="var(--warning)" rx="1.5"><title>neos-4532248-waihi HiGHS overshoot >8s: +16.60s (total solve 24.60s)</title></rect><text x="392.1" y="113.5" text-anchor="start" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">25.2s</text><text x="140" y="134.5" text-anchor="end" font-size="10.5" fill="var(--foreground)" font-family="var(--font-mono)">square41</text><rect x="148.0" y="125.0" width="63.5" height="13" fill="var(--chart-4)" rx="1.5"><title>square41 load: 6.69s</title></rect><rect x="211.5" y="125.0" width="76.0" height="13" fill="var(--chart-1)" rx="1.5"><title>square41 budgeted solve: 8.00s</title></rect><rect x="287.5" y="125.0" width="95.0" height="13" fill="var(--warning)" rx="1.5"><title>square41 HiGHS overshoot >8s: +9.99s (total solve 17.99s)</title></rect><text x="388.5" y="134.5" text-anchor="start" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">25.1s</text><text x="140" y="155.5" text-anchor="end" font-size="10.5" fill="var(--foreground)" font-family="var(--font-mono)">neos-5114902-kasavu</text><rect x="148.0" y="146.0" width="31.9" height="13" fill="var(--chart-4)" rx="1.5"><title>neos-5114902-kasavu load: 3.36s</title></rect><rect x="179.9" y="146.0" width="76.0" height="13" fill="var(--chart-1)" rx="1.5"><title>neos-5114902-kasavu budgeted solve: 8.00s</title></rect><rect x="255.9" y="146.0" width="108.8" height="13" fill="var(--warning)" rx="1.5"><title>neos-5114902-kasavu HiGHS overshoot >8s: +11.45s (total solve 19.45s)</title></rect><text x="370.7" y="155.5" text-anchor="start" font-size="10" fill="var(--success)" font-family="var(--font-mono)">23.1s · sol</text><text x="140" y="176.5" text-anchor="end" font-size="10.5" fill="var(--foreground)" font-family="var(--font-mono)">square47</text><rect x="148.0" y="167.0" width="125.2" height="13" fill="var(--chart-4)" rx="1.5"><title>square47 load: 13.18s</title></rect><rect x="273.2" y="167.0" width="76.0" height="13" fill="var(--chart-1)" rx="1.5"><title>square47 budgeted solve: 8.00s</title></rect><rect x="349.2" y="167.0" width="12.5" height="13" fill="var(--warning)" rx="1.5"><title>square47 HiGHS overshoot >8s: +1.31s (total solve 9.31s)</title></rect><text x="367.7" y="176.5" text-anchor="start" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">23.0s</text><text x="140" y="197.5" text-anchor="end" font-size="10.5" fill="var(--foreground)" font-family="var(--font-mono)">neos-848589</text><rect x="148.0" y="188.0" width="8.8" height="13" fill="var(--chart-4)" rx="1.5"><title>neos-848589 load: 0.93s</title></rect><rect x="156.8" y="188.0" width="76.0" height="13" fill="var(--chart-1)" rx="1.5"><title>neos-848589 budgeted solve: 8.00s</title></rect><rect x="232.8" y="188.0" width="102.4" height="13" fill="var(--warning)" rx="1.5"><title>neos-848589 HiGHS overshoot >8s: +10.78s (total solve 18.78s)</title></rect><text x="341.2" y="197.5" text-anchor="start" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">19.9s</text><text x="140" y="218.5" text-anchor="end" font-size="10.5" fill="var(--foreground)" font-family="var(--font-mono)">neos-4647030-tutaki</text><rect x="148.0" y="209.0" width="15.6" height="13" fill="var(--chart-4)" rx="1.5"><title>neos-4647030-tutaki load: 1.65s</title></rect><rect x="163.6" y="209.0" width="76.0" height="13" fill="var(--chart-1)" rx="1.5"><title>neos-4647030-tutaki budgeted solve: 8.00s</title></rect><rect x="239.6" y="209.0" width="76.9" height="13" fill="var(--warning)" rx="1.5"><title>neos-4647030-tutaki HiGHS overshoot >8s: +8.10s (total solve 16.10s)</title></rect><text x="322.6" y="218.5" text-anchor="start" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">18.0s</text><text x="140" y="239.5" text-anchor="end" font-size="10.5" fill="var(--foreground)" font-family="var(--font-mono)">chromaticindex1024-7</text><rect x="148.0" y="230.0" width="3.0" height="13" fill="var(--chart-4)" rx="1.5"><title>chromaticindex1024-7 load: 0.31s</title></rect><rect x="151.0" y="230.0" width="76.0" height="13" fill="var(--chart-1)" rx="1.5"><title>chromaticindex1024-7 budgeted solve: 8.00s</title></rect><rect x="227.0" y="230.0" width="85.2" height="13" fill="var(--warning)" rx="1.5"><title>chromaticindex1024-7 HiGHS overshoot >8s: +8.97s (total solve 16.97s)</title></rect><text x="318.2" y="239.5" text-anchor="start" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">17.5s</text><text x="140" y="260.5" text-anchor="end" font-size="10.5" fill="var(--foreground)" font-family="var(--font-mono)">cod105</text><rect x="148.3" y="251.0" width="76.0" height="13" fill="var(--chart-1)" rx="1.5"><title>cod105 budgeted solve: 8.00s</title></rect><rect x="224.3" y="251.0" width="68.5" height="13" fill="var(--warning)" rx="1.5"><title>cod105 HiGHS overshoot >8s: +7.22s (total solve 15.22s)</title></rect><text x="298.8" y="260.5" text-anchor="start" font-size="10" fill="var(--success)" font-family="var(--font-mono)">15.4s · sol</text><text x="140" y="281.5" text-anchor="end" font-size="10.5" fill="var(--foreground)" font-family="var(--font-mono)">savsched1</text><rect x="148.0" y="272.0" width="14.0" height="13" fill="var(--chart-4)" rx="1.5"><title>savsched1 load: 1.47s</title></rect><rect x="162.0" y="272.0" width="76.0" height="13" fill="var(--chart-1)" rx="1.5"><title>savsched1 budgeted solve: 8.00s</title></rect><rect x="238.0" y="272.0" width="39.2" height="13" fill="var(--warning)" rx="1.5"><title>savsched1 HiGHS overshoot >8s: +4.13s (total solve 12.13s)</title></rect><text x="283.2" y="281.5" text-anchor="start" font-size="10" fill="var(--success)" font-family="var(--font-mono)">13.8s · sol</text><text x="140" y="302.5" text-anchor="end" font-size="10.5" fill="var(--foreground)" font-family="var(--font-mono)">ns1644855</text><rect x="148.0" y="293.0" width="8.2" height="13" fill="var(--chart-4)" rx="1.5"><title>ns1644855 load: 0.86s</title></rect><rect x="156.2" y="293.0" width="76.0" height="13" fill="var(--chart-1)" rx="1.5"><title>ns1644855 budgeted solve: 8.00s</title></rect><rect x="232.2" y="293.0" width="44.1" height="13" fill="var(--warning)" rx="1.5"><title>ns1644855 HiGHS overshoot >8s: +4.64s (total solve 12.64s)</title></rect><text x="282.2" y="302.5" text-anchor="start" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">13.7s</text></svg>
+  </section>
+
+  <!-- 5. Interactive Instance Explorer -->
+  <section class="card">
+    <div class="section-head">
+      <h2 class="section-title">6. Instance Explorer</h2>
+      <span class="section-sub">Click tabs or filter all 240 jobs · click headers in All 240 to sort</span>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="solved">Solved (20)</button>
+      <button class="tab-btn" data-tab="hitopt">At Optimum on TL (19)</button>
+      <button class="tab-btn" data-tab="slow">Slowest (20)</button>
+      <button class="tab-btn" data-tab="diffs">Run Diffs (4)</button>
+      <button class="tab-btn" data-tab="all">All 240</button>
+    </div>
+
+    <div class="tab-panel active" id="tab-solved">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Instance</th>
+              <th>Status</th>
+              <th class="num">Solve</th>
+              <th class="num">Load</th>
+              <th class="num">Nodes</th>
+              <th class="num">Objective</th>
+              <th class="num">Ref</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>sp150x300d</td>
+              <td><span class="badge b-opt">optimal</span></td>
+              <td class="num">0.04s</td>
+              <td class="num">5.2ms</td>
+              <td class="num">1</td>
+              <td class="num">69</td>
+              <td class="num">69</td>
+            </tr><tr>
+              <td>neos859080</td>
+              <td><span class="badge b-inf">infeasible</span></td>
+              <td class="num">0.13s</td>
+              <td class="num">4.4ms</td>
+              <td class="num">0</td>
+              <td class="num">—</td>
+              <td class="num">=inf=</td>
+            </tr><tr>
+              <td>p200x1188c</td>
+              <td><span class="badge b-opt">optimal</span></td>
+              <td class="num">0.45s</td>
+              <td class="num">4.3ms</td>
+              <td class="num">1</td>
+              <td class="num">15,078</td>
+              <td class="num">15,078</td>
+            </tr><tr>
+              <td>drayage-100-23</td>
+              <td><span class="badge b-opt">optimal</span></td>
+              <td class="num">0.49s</td>
+              <td class="num">0.03s</td>
+              <td class="num">1</td>
+              <td class="num">103,333.9</td>
+              <td class="num">103,333.9</td>
+            </tr><tr>
+              <td>neos-827175</td>
+              <td><span class="badge b-opt">optimal</span></td>
+              <td class="num">0.96s</td>
+              <td class="num">0.09s</td>
+              <td class="num">1</td>
+              <td class="num">112.002</td>
+              <td class="num">112.002</td>
+            </tr><tr>
+              <td>drayage-25-23</td>
+              <td><span class="badge b-opt">optimal</span></td>
+              <td class="num">1.38s</td>
+              <td class="num">0.03s</td>
+              <td class="num">1</td>
+              <td class="num">101,282.6</td>
+              <td class="num">101,282.6</td>
+            </tr><tr>
+              <td>exp-1-500-5-5</td>
+              <td><span class="badge b-opt">optimal</span></td>
+              <td class="num">2.37s</td>
+              <td class="num">2.7ms</td>
+              <td class="num">1</td>
+              <td class="num">65,887</td>
+              <td class="num">65,887</td>
+            </tr><tr>
+              <td>neos-3381206-awhea</td>
+              <td><span class="badge b-opt">optimal</span></td>
+              <td class="num">2.46s</td>
+              <td class="num">3.7ms</td>
+              <td class="num">282</td>
+              <td class="num">453</td>
+              <td class="num">453</td>
+            </tr><tr>
+              <td>ex9</td>
+              <td><span class="badge b-opt">optimal</span></td>
+              <td class="num">2.75s</td>
+              <td class="num">0.32s</td>
+              <td class="num">0</td>
+              <td class="num">81</td>
+              <td class="num">81</td>
+            </tr><tr>
+              <td>ns1116954</td>
+              <td><span class="badge b-opt">optimal</span></td>
+              <td class="num">3.20s</td>
+              <td class="num">0.31s</td>
+              <td class="num">1</td>
+              <td class="num">0</td>
+              <td class="num">0</td>
+            </tr><tr>
+              <td>neos8</td>
+              <td><span class="badge b-opt">optimal</span></td>
+              <td class="num">3.26s</td>
+              <td class="num">0.19s</td>
+              <td class="num">1</td>
+              <td class="num">-3,719</td>
+              <td class="num">-3,719</td>
+            </tr><tr>
+              <td>neos17</td>
+              <td><span class="badge b-opt">optimal</span></td>
+              <td class="num">4.25s</td>
+              <td class="num">0.01s</td>
+              <td class="num">349</td>
+              <td class="num">0.150003</td>
+              <td class="num">0.150003</td>
+            </tr><tr>
+              <td>nu25-pr12</td>
+              <td><span class="badge b-opt">optimal</span></td>
+              <td class="num">4.42s</td>
+              <td class="num">0.01s</td>
+              <td class="num">33</td>
+              <td class="num">53,905</td>
+              <td class="num">53,905</td>
+            </tr><tr>
+              <td>enlight_hard</td>
+              <td><span class="badge b-opt">optimal</span></td>
+              <td class="num">5.13s</td>
+              <td class="num">0.9ms</td>
+              <td class="num">1,238</td>
+              <td class="num">37</td>
+              <td class="num">37</td>
+            </tr><tr>
+              <td>neos-2987310-joes</td>
+              <td><span class="badge b-opt">optimal</span></td>
+              <td class="num">5.77s</td>
+              <td class="num">0.27s</td>
+              <td class="num">1</td>
+              <td class="num">-6.077e+8</td>
+              <td class="num">-6.077e+8</td>
+            </tr><tr>
+              <td>neos-1122047</td>
+              <td><span class="badge b-opt">optimal</span></td>
+              <td class="num">6.13s</td>
+              <td class="num">0.14s</td>
+              <td class="num">1</td>
+              <td class="num">161</td>
+              <td class="num">161</td>
+            </tr><tr>
+              <td>physiciansched6-2</td>
+              <td><span class="badge b-opt">optimal</span></td>
+              <td class="num">6.64s</td>
+              <td class="num">0.46s</td>
+              <td class="num">1</td>
+              <td class="num">49,324</td>
+              <td class="num">49,324</td>
+            </tr><tr>
+              <td>neos-3083819-nubu</td>
+              <td><span class="badge b-opt">optimal</span></td>
+              <td class="num">6.66s</td>
+              <td class="num">0.02s</td>
+              <td class="num">429</td>
+              <td class="num">6,307,996</td>
+              <td class="num">6,307,996</td>
+            </tr><tr>
+              <td>uccase12</td>
+              <td><span class="badge b-opt">optimal</span></td>
+              <td class="num">6.94s</td>
+              <td class="num">0.41s</td>
+              <td class="num">1</td>
+              <td class="num">11,507.9</td>
+              <td class="num">11,507.4</td>
+            </tr><tr>
+              <td>neos-960392</td>
+              <td><span class="badge b-opt">optimal</span></td>
+              <td class="num">7.65s</td>
+              <td class="num">0.13s</td>
+              <td class="num">1</td>
+              <td class="num">-238</td>
+              <td class="num">-238</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-hitopt">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Instance</th>
+              <th class="num">True Err</th>
+              <th class="num">Reported Gap</th>
+              <th class="num">Nodes</th>
+              <th class="num">Objective</th>
+              <th class="num">Dual Bound</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>gmu-35-50</td>
+              <td class="num" style="color:var(--success);">0.03%</td>
+              <td class="num">0.03%</td>
+              <td class="num">255</td>
+              <td class="num">-2,607,195.6</td>
+              <td class="num">-2,608,070.3</td>
+            </tr><tr>
+              <td>gmu-35-40</td>
+              <td class="num" style="color:var(--success);">0.04%</td>
+              <td class="num">0.05%</td>
+              <td class="num">838</td>
+              <td class="num">-2,405,795</td>
+              <td class="num">-2,406,897</td>
+            </tr><tr>
+              <td>binkar10_1</td>
+              <td class="num" style="color:var(--success);"><0.01%</td>
+              <td class="num">0.36%</td>
+              <td class="num">641</td>
+              <td class="num">6,742.2</td>
+              <td class="num">6,717.7</td>
+            </tr><tr>
+              <td>h80x6320d</td>
+              <td class="num" style="color:var(--success);"><0.01%</td>
+              <td class="num">0.85%</td>
+              <td class="num">0</td>
+              <td class="num">6,382.1</td>
+              <td class="num">6,327.9</td>
+            </tr><tr>
+              <td>mik-250-20-75-4</td>
+              <td class="num" style="color:var(--success);"><0.01%</td>
+              <td class="num">1.06%</td>
+              <td class="num">3,972</td>
+              <td class="num">-52,301</td>
+              <td class="num">-52,853.5</td>
+            </tr><tr>
+              <td>neos-2978193-inde</td>
+              <td class="num" style="color:var(--success);"><0.01%</td>
+              <td class="num">1.28%</td>
+              <td class="num">163</td>
+              <td class="num">-2.38806</td>
+              <td class="num">-2.41852</td>
+            </tr><tr>
+              <td>neos-3627168-kasai</td>
+              <td class="num" style="color:var(--success);"><0.01%</td>
+              <td class="num">1.51%</td>
+              <td class="num">319</td>
+              <td class="num">988,585.6</td>
+              <td class="num">973,685.8</td>
+            </tr><tr>
+              <td>mas76</td>
+              <td class="num" style="color:var(--success);"><0.01%</td>
+              <td class="num">2.09%</td>
+              <td class="num">17,307</td>
+              <td class="num">40,005.1</td>
+              <td class="num">39,170</td>
+            </tr><tr>
+              <td>neos-860300</td>
+              <td class="num" style="color:var(--success);"><0.01%</td>
+              <td class="num">4.56%</td>
+              <td class="num">0</td>
+              <td class="num">3,201</td>
+              <td class="num">3,055</td>
+            </tr><tr>
+              <td>assign1-5-8</td>
+              <td class="num" style="color:var(--success);"><0.01%</td>
+              <td class="num">8.02%</td>
+              <td class="num">2,020</td>
+              <td class="num">212</td>
+              <td class="num">195</td>
+            </tr><tr>
+              <td>neos5</td>
+              <td class="num" style="color:var(--success);"><0.01%</td>
+              <td class="num">8.33%</td>
+              <td class="num">17,136</td>
+              <td class="num">15</td>
+              <td class="num">13.75</td>
+            </tr><tr>
+              <td>swath1</td>
+              <td class="num" style="color:var(--success);"><0.01%</td>
+              <td class="num">10.1%</td>
+              <td class="num">0</td>
+              <td class="num">379.071</td>
+              <td class="num">340.903</td>
+            </tr><tr>
+              <td>wachplan</td>
+              <td class="num" style="color:var(--success);"><0.01%</td>
+              <td class="num">12.5%</td>
+              <td class="num">101</td>
+              <td class="num">-8</td>
+              <td class="num">-9</td>
+            </tr><tr>
+              <td>glass-sc</td>
+              <td class="num" style="color:var(--success);"><0.01%</td>
+              <td class="num">34.8%</td>
+              <td class="num">1</td>
+              <td class="num">23</td>
+              <td class="num">15</td>
+            </tr><tr>
+              <td>mushroom-best</td>
+              <td class="num" style="color:var(--success);"><0.01%</td>
+              <td class="num">47.9%</td>
+              <td class="num">0</td>
+              <td class="num">0.0553338</td>
+              <td class="num">0.0288083</td>
+            </tr><tr>
+              <td>neos-950242</td>
+              <td class="num" style="color:var(--success);"><0.01%</td>
+              <td class="num">50.0%</td>
+              <td class="num">5</td>
+              <td class="num">4</td>
+              <td class="num">2</td>
+            </tr><tr>
+              <td>cod105</td>
+              <td class="num" style="color:var(--success);"><0.01%</td>
+              <td class="num">50.0%</td>
+              <td class="num">0</td>
+              <td class="num">-12</td>
+              <td class="num">-18</td>
+            </tr><tr>
+              <td>neos-957323</td>
+              <td class="num" style="color:var(--success);"><0.01%</td>
+              <td class="num">85.3%</td>
+              <td class="num">0</td>
+              <td class="num">-237.734</td>
+              <td class="num">-440.423</td>
+            </tr><tr>
+              <td>chromaticindex512-7</td>
+              <td class="num" style="color:var(--success);"><0.01%</td>
+              <td class="num">100.0%</td>
+              <td class="num">0</td>
+              <td class="num">4</td>
+              <td class="num">0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-slow">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Instance</th>
+              <th class="num">Wall</th>
+              <th class="num">Load</th>
+              <th class="num">Solve</th>
+              <th class="num">Overshoot</th>
+              <th class="num">Nodes</th>
+              <th>Solution</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>ns1760995</td>
+              <td class="num">45.32s</td>
+              <td class="num">1.52s</td>
+              <td class="num">43.59s</td>
+              <td class="num" style="color:var(--warning);">+35.59s</td>
+              <td class="num">0</td>
+              <td><span class="badge b-none">none</span></td>
+            </tr><tr>
+              <td>eilA101-2</td>
+              <td class="num">32.59s</td>
+              <td class="num">0.37s</td>
+              <td class="num">32.04s</td>
+              <td class="num" style="color:var(--warning);">+24.04s</td>
+              <td class="num">0</td>
+              <td><span class="badge b-none">none</span></td>
+            </tr><tr>
+              <td>neos-662469</td>
+              <td class="num">32.01s</td>
+              <td class="num">0.11s</td>
+              <td class="num">31.73s</td>
+              <td class="num" style="color:var(--warning);">+23.73s</td>
+              <td class="num">0</td>
+              <td><span class="badge b-sol">gap 87.6%</span></td>
+            </tr><tr>
+              <td>neos-3402454-bohle</td>
+              <td class="num">25.91s</td>
+              <td class="num">9.11s</td>
+              <td class="num">16.22s</td>
+              <td class="num" style="color:var(--warning);">+8.22s</td>
+              <td class="num">0</td>
+              <td><span class="badge b-none">none</span></td>
+            </tr><tr>
+              <td>neos-4532248-waihi</td>
+              <td class="num">25.25s</td>
+              <td class="num">0.47s</td>
+              <td class="num">24.60s</td>
+              <td class="num" style="color:var(--warning);">+16.60s</td>
+              <td class="num">0</td>
+              <td><span class="badge b-none">none</span></td>
+            </tr><tr>
+              <td>square41</td>
+              <td class="num">25.09s</td>
+              <td class="num">6.69s</td>
+              <td class="num">17.99s</td>
+              <td class="num" style="color:var(--warning);">+9.99s</td>
+              <td class="num">0</td>
+              <td><span class="badge b-none">none</span></td>
+            </tr><tr>
+              <td>neos-5114902-kasavu</td>
+              <td class="num">23.07s</td>
+              <td class="num">3.36s</td>
+              <td class="num">19.45s</td>
+              <td class="num" style="color:var(--warning);">+11.45s</td>
+              <td class="num">0</td>
+              <td><span class="badge b-sol">gap 100.0%</span></td>
+            </tr><tr>
+              <td>square47</td>
+              <td class="num">23.03s</td>
+              <td class="num">13.18s</td>
+              <td class="num">9.31s</td>
+              <td class="num" style="color:var(--warning);">+1.31s</td>
+              <td class="num">0</td>
+              <td><span class="badge b-none">none</span></td>
+            </tr><tr>
+              <td>neos-848589</td>
+              <td class="num">19.93s</td>
+              <td class="num">0.93s</td>
+              <td class="num">18.78s</td>
+              <td class="num" style="color:var(--warning);">+10.78s</td>
+              <td class="num">0</td>
+              <td><span class="badge b-none">none</span></td>
+            </tr><tr>
+              <td>neos-4647030-tutaki</td>
+              <td class="num">17.98s</td>
+              <td class="num">1.65s</td>
+              <td class="num">16.10s</td>
+              <td class="num" style="color:var(--warning);">+8.10s</td>
+              <td class="num">0</td>
+              <td><span class="badge b-none">none</span></td>
+            </tr><tr>
+              <td>chromaticindex1024-7</td>
+              <td class="num">17.45s</td>
+              <td class="num">0.31s</td>
+              <td class="num">16.97s</td>
+              <td class="num" style="color:var(--warning);">+8.97s</td>
+              <td class="num">0</td>
+              <td><span class="badge b-none">none</span></td>
+            </tr><tr>
+              <td>cod105</td>
+              <td class="num">15.40s</td>
+              <td class="num">0.03s</td>
+              <td class="num">15.22s</td>
+              <td class="num" style="color:var(--warning);">+7.22s</td>
+              <td class="num">0</td>
+              <td><span class="badge b-sol">gap 50.0%</span></td>
+            </tr><tr>
+              <td>savsched1</td>
+              <td class="num">13.80s</td>
+              <td class="num">1.47s</td>
+              <td class="num">12.13s</td>
+              <td class="num" style="color:var(--warning);">+4.13s</td>
+              <td class="num">0</td>
+              <td><span class="badge b-sol">gap 99.9%</span></td>
+            </tr><tr>
+              <td>ns1644855</td>
+              <td class="num">13.68s</td>
+              <td class="num">0.86s</td>
+              <td class="num">12.64s</td>
+              <td class="num" style="color:var(--warning);">+4.64s</td>
+              <td class="num">0</td>
+              <td><span class="badge b-none">none</span></td>
+            </tr><tr>
+              <td>ex10</td>
+              <td class="num">13.68s</td>
+              <td class="num">0.77s</td>
+              <td class="num">12.73s</td>
+              <td class="num" style="color:var(--warning);">+4.73s</td>
+              <td class="num">0</td>
+              <td><span class="badge b-none">none</span></td>
+            </tr><tr>
+              <td>neos-5052403-cygnet</td>
+              <td class="num">12.56s</td>
+              <td class="num">2.00s</td>
+              <td class="num">10.29s</td>
+              <td class="num" style="color:var(--warning);">+2.29s</td>
+              <td class="num">0</td>
+              <td><span class="badge b-sol">gap 100.0%</span></td>
+            </tr><tr>
+              <td>supportcase19</td>
+              <td class="num">12.19s</td>
+              <td class="num">3.84s</td>
+              <td class="num">8.11s</td>
+              <td class="num" style="color:var(--muted-foreground);">+0.11s</td>
+              <td class="num">0</td>
+              <td><span class="badge b-none">none</span></td>
+            </tr><tr>
+              <td>chromaticindex512-7</td>
+              <td class="num">11.87s</td>
+              <td class="num">0.16s</td>
+              <td class="num">11.53s</td>
+              <td class="num" style="color:var(--warning);">+3.53s</td>
+              <td class="num">0</td>
+              <td><span class="badge b-sol">gap 100.0%</span></td>
+            </tr><tr>
+              <td>neos-2075418-temuka</td>
+              <td class="num">11.80s</td>
+              <td class="num">3.30s</td>
+              <td class="num">8.26s</td>
+              <td class="num" style="color:var(--muted-foreground);">+0.26s</td>
+              <td class="num">0</td>
+              <td><span class="badge b-none">none</span></td>
+            </tr><tr>
+              <td>hypothyroid-k1</td>
+              <td class="num">11.21s</td>
+              <td class="num">0.19s</td>
+              <td class="num">10.85s</td>
+              <td class="num" style="color:var(--warning);">+2.85s</td>
+              <td class="num">0</td>
+              <td><span class="badge b-sol">gap 7.80%</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-diffs">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Instance</th>
+              <th class="num">Prior 60s Obj (Gap)</th>
+              <th class="num">miplib-1t-8s Obj (Gap)</th>
+              <th class="num">MIPLIB Ref</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>leo2</td>
+              <td class="num">4.669e+8 (16.3%)</td>
+              <td class="num">4.447e+8 (12.0%)</td>
+              <td class="num">4.041e+8</td>
+            </tr><tr>
+              <td>mad</td>
+              <td class="num">0.3204 (100.0%)</td>
+              <td class="num">0.3186 (100.0%)</td>
+              <td class="num">0.0268</td>
+            </tr><tr>
+              <td>neos-3402294-bobin</td>
+              <td class="num">0.1875 (64.1%)</td>
+              <td class="num">0.311 (78.4%)</td>
+              <td class="num">0.06725</td>
+            </tr><tr>
+              <td>roi2alpha3n4</td>
+              <td class="num">-12.277 (707.8%)</td>
+              <td class="num">-11.4201 (768.5%)</td>
+              <td class="num">-63.2085</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-all">
+      <div class="filter-bar">
+        <input type="search" id="all-search" class="search-input" placeholder="Filter instance name..." aria-label="Filter instance name" />
+        <select id="all-cat" class="filter-select" aria-label="Filter outcome">
+          <option value="all">All outcomes (240)</option>
+          <option value="optimal">Optimal (19)</option>
+          <option value="infeasible">Infeasible (1)</option>
+          <option value="tl_feasible">TL · Feasible (136)</option>
+          <option value="tl_dual_only">TL · Dual Only (47)</option>
+          <option value="tl_no_bound">TL · No Bound (37)</option>
+        </select>
+        <span class="count-note" id="all-count">240 shown</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="i">Instance</th>
+              <th class="sortable" data-sort="c">Outcome</th>
+              <th class="num sortable" data-sort="r">Solve</th>
+              <th class="num sortable" data-sort="l">Load</th>
+              <th class="num sortable" data-sort="n">Nodes</th>
+              <th class="num sortable" data-sort="g">MIP Gap</th>
+              <th class="num sortable" data-sort="e">True Err</th>
+            </tr>
+          </thead>
+          <tbody id="all-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const ALL_JOBS = [{"i":"30n20b8","c":"tl_dual_only","s":"time_limit","r":8.166,"l":0.078,"w":8.42,"n":0,"o":null,"d":126,"g":null,"e":null,"rf":302,"rs":"opt"},{"i":"50v-10","c":"tl_feasible","s":"time_limit","r":8.002,"l":0.004,"w":8.18,"n":2,"o":3495.209994018068,"d":3237.432826368089,"g":0.0737515537238551,"e":0.05557837713496815,"rf":3311.1799841,"rs":"opt"},{"i":"academictimetablesmall","c":"tl_feasible","s":"time_limit","r":8.012,"l":0.201,"w":8.38,"n":0,"o":5132,"d":0,"g":1,"e":51320000000000,"rf":0,"rs":"opt"},{"i":"air05","c":"tl_feasible","s":"time_limit","r":8.007,"l":0.025,"w":8.2,"n":0,"o":26402,"d":25975,"g":0.016173017195666994,"e":0.0010616516266019566,"rf":26374,"rs":"opt"},{"i":"app1-1","c":"tl_feasible","s":"time_limit","r":8.002,"l":0.012,"w":8.18,"n":1409,"o":-2,"d":-3.9999999999999996,"g":0.9999999999999998,"e":0.3333333333333333,"rf":-3,"rs":"opt"},{"i":"app1-2","c":"tl_no_bound","s":"time_limit","r":8.018,"l":0.161,"w":8.34,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":-41,"rs":"opt"},{"i":"assign1-5-8","c":"tl_feasible","s":"time_limit","r":8.002,"l":0.002,"w":8.17,"n":2020,"o":212,"d":195,"g":0.08018867924528301,"e":9.384526698718392e-15,"rf":211.999999999998,"rs":"opt"},{"i":"atlanta-ip","c":"tl_feasible","s":"time_limit","r":8.007,"l":0.172,"w":8.34,"n":0,"o":124.01879428554,"d":81.59058021449323,"g":0.34211116400116215,"e":0.37783536868641326,"rf":90.009878614,"rs":"opt"},{"i":"b1c1s1","c":"tl_feasible","s":"time_limit","r":8.009,"l":0.009,"w":8.18,"n":2,"o":31080.28,"d":19104.55448479019,"g":0.38531588245697307,"e":0.2662957719221406,"rf":24544.25,"rs":"opt"},{"i":"bab2","c":"tl_no_bound","s":"time_limit","r":9.208,"l":1.156,"w":10.55,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":-357544.3115,"rs":"opt"},{"i":"bab6","c":"tl_no_bound","s":"time_limit","r":9.733,"l":0.764,"w":10.68,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":-284248.2307,"rs":"opt"},{"i":"beasleyC3","c":"tl_feasible","s":"time_limit","r":8.002,"l":0.004,"w":8.17,"n":441,"o":756,"d":745,"g":0.01455026455026455,"e":0.002652519893899204,"rf":754,"rs":"opt"},{"i":"binkar10_1","c":"tl_feasible","s":"time_limit","r":8.011,"l":0.004,"w":8.18,"n":641,"o":6742.200024,"d":6717.66445472748,"g":0.0036391043257661213,"e":2.083889558138083e-8,"rf":6742.1998835,"rs":"opt"},{"i":"blp-ar98","c":"tl_feasible","s":"time_limit","r":8.047,"l":0.14,"w":8.36,"n":0,"o":7137.1488752000005,"d":6152.704031508368,"g":0.13793250791115746,"e":0.1501856435746003,"rf":6205.2147104,"rs":"opt"},{"i":"blp-ic98","c":"tl_feasible","s":"time_limit","r":8.017,"l":0.135,"w":8.32,"n":0,"o":4907.113903999995,"d":4436.680284624464,"g":0.09586767875758119,"e":0.09254618077596216,"rf":4491.44758395,"rs":"opt"},{"i":"bnatt400","c":"tl_dual_only","s":"time_limit","r":8.002,"l":0.018,"w":8.19,"n":12,"o":null,"d":0,"g":null,"e":null,"rf":1,"rs":"opt"},{"i":"bnatt500","c":"tl_dual_only","s":"time_limit","r":8.041,"l":0.022,"w":8.23,"n":0,"o":null,"d":0,"g":null,"e":null,"rf":null,"rs":"inf"},{"i":"bppc4-08","c":"tl_feasible","s":"time_limit","r":8.008,"l":0.015,"w":8.2,"n":904,"o":57,"d":52,"g":0.08771929824561403,"e":0.07547169811320754,"rf":53,"rs":"opt"},{"i":"brazil3","c":"tl_feasible","s":"time_limit","r":8.004,"l":0.103,"w":8.26,"n":0,"o":640,"d":20.000000000011006,"g":0.9687499999999828,"e":25.666666666666668,"rf":24,"rs":"opt"},{"i":"buildingenergy","c":"tl_no_bound","s":"time_limit","r":8.278,"l":0.75,"w":9.21,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":33283.853236,"rs":"opt"},{"i":"cbs-cta","c":"tl_feasible","s":"time_limit","r":8.036,"l":0.056,"w":8.25,"n":0,"o":331205.0623537838,"d":0,"g":1,"e":3312050623537838,"rf":0,"rs":"opt"},{"i":"chromaticindex1024-7","c":"tl_no_bound","s":"time_limit","r":16.972,"l":0.312,"w":17.45,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":4,"rs":"opt"},{"i":"chromaticindex512-7","c":"tl_feasible","s":"time_limit","r":11.534,"l":0.163,"w":11.87,"n":0,"o":4,"d":0,"g":1,"e":0,"rf":4,"rs":"opt"},{"i":"cmflsp50-24-8-8","c":"tl_dual_only","s":"time_limit","r":8.009,"l":0.112,"w":8.29,"n":0,"o":null,"d":54644062.01219835,"g":null,"e":null,"rf":55789389.886,"rs":"opt"},{"i":"CMS750_4","c":"tl_feasible","s":"time_limit","r":8.019,"l":0.039,"w":8.23,"n":1,"o":313,"d":250,"g":0.2012779552715655,"e":0.24206349206349206,"rf":252,"rs":"opt"},{"i":"co-100","c":"tl_no_bound","s":"time_limit","r":8.412,"l":1.011,"w":9.6,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":2639942.06,"rs":"opt"},{"i":"cod105","c":"tl_feasible","s":"time_limit","r":15.215,"l":0.031,"w":15.4,"n":0,"o":-12,"d":-18,"g":0.5,"e":0,"rf":-12,"rs":"opt"},{"i":"comp07-2idx","c":"tl_feasible","s":"time_limit","r":8.011,"l":0.089,"w":8.26,"n":0,"o":101,"d":0,"g":1,"e":15.833333333333334,"rf":6,"rs":"opt"},{"i":"comp21-2idx","c":"tl_feasible","s":"time_limit","r":8.013,"l":0.054,"w":8.23,"n":0,"o":162,"d":39,"g":0.7592592592592593,"e":1.1891891891891893,"rf":74,"rs":"opt"},{"i":"cost266-UUE","c":"tl_feasible","s":"time_limit","r":8.004,"l":0.016,"w":8.18,"n":2,"o":29452963.55,"d":21884477.007835716,"g":0.2569685909302761,"e":0.17114132421330128,"rf":25148940.56,"rs":"opt"},{"i":"cryptanalysiskb128n5obj14","c":"tl_dual_only","s":"time_limit","r":8.032,"l":0.292,"w":8.51,"n":0,"o":null,"d":0,"g":null,"e":null,"rf":null,"rs":"inf"},{"i":"cryptanalysiskb128n5obj16","c":"tl_dual_only","s":"time_limit","r":8.033,"l":0.272,"w":8.47,"n":0,"o":null,"d":0,"g":null,"e":null,"rf":0,"rs":"opt"},{"i":"csched007","c":"tl_dual_only","s":"time_limit","r":8.003,"l":0.005,"w":8.16,"n":255,"o":null,"d":300,"g":null,"e":null,"rf":351,"rs":"opt"},{"i":"csched008","c":"tl_dual_only","s":"time_limit","r":8.002,"l":0.005,"w":8.16,"n":306,"o":null,"d":171,"g":null,"e":null,"rf":173,"rs":"opt"},{"i":"cvs16r128-89","c":"tl_feasible","s":"time_limit","r":8.487,"l":0.012,"w":8.66,"n":0,"o":-87,"d":-127,"g":0.45977011494252873,"e":0.10309278350515463,"rf":-97,"rs":"opt"},{"i":"dano3_3","c":"tl_dual_only","s":"time_limit","r":8.013,"l":0.035,"w":8.2,"n":0,"o":null,"d":288.5,"g":null,"e":null,"rf":576.34463303,"rs":"opt"},{"i":"dano3_5","c":"tl_dual_only","s":"time_limit","r":8.012,"l":0.035,"w":8.2,"n":0,"o":null,"d":288.5,"g":null,"e":null,"rf":576.924915956562,"rs":"opt"},{"i":"decomp2","c":"tl_feasible","s":"time_limit","r":8.032,"l":0.056,"w":8.24,"n":213,"o":-146,"d":-160,"g":0.0958904109589041,"e":0.0875,"rf":-160,"rs":"opt"},{"i":"drayage-100-23","c":"optimal","s":"optimal","r":0.488,"l":0.034,"w":0.68,"n":1,"o":103333.87407302855,"d":103333.87407302855,"g":0,"e":2.930834273450471e-11,"rf":103333.87407,"rs":"opt"},{"i":"drayage-25-23","c":"optimal","s":"optimal","r":1.379,"l":0.033,"w":1.57,"n":1,"o":101282.64701843262,"d":101282.64701843262,"g":0,"e":4.271352502736562e-12,"rf":101282.647018,"rs":"opt"},{"i":"dws008-01","c":"tl_dual_only","s":"time_limit","r":8.053,"l":0.041,"w":8.27,"n":0,"o":null,"d":11592.470662569423,"g":null,"e":null,"rf":37412.604588,"rs":"opt"},{"i":"eil33-2","c":"tl_feasible","s":"time_limit","r":8.003,"l":0.023,"w":8.18,"n":0,"o":1004.1172160000006,"d":816.9674324232609,"g":0.1863824069487317,"e":0.0750628541782098,"rf":934.007915999999,"rs":"opt"},{"i":"eilA101-2","c":"tl_no_bound","s":"time_limit","r":32.044,"l":0.373,"w":32.59,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":880.920108,"rs":"opt"},{"i":"enlight_hard","c":"optimal","s":"optimal","r":5.128,"l":0.001,"w":5.29,"n":1238,"o":36.999999999999986,"d":36.999999999999986,"g":0,"e":3.8407715446491904e-16,"rf":37,"rs":"opt"},{"i":"ex10","c":"tl_no_bound","s":"time_limit","r":12.727,"l":0.773,"w":13.68,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":100,"rs":"opt"},{"i":"ex9","c":"optimal","s":"optimal","r":2.748,"l":0.324,"w":3.24,"n":0,"o":81,"d":81,"g":0,"e":0,"rf":81,"rs":"opt"},{"i":"exp-1-500-5-5","c":"optimal","s":"optimal","r":2.374,"l":0.003,"w":2.54,"n":1,"o":65886.99999999999,"d":65882.55955241724,"g":0.000067394897062347,"e":2.20861706078086e-16,"rf":65887,"rs":"opt"},{"i":"fast0507","c":"tl_feasible","s":"time_limit","r":8.009,"l":0.205,"w":8.38,"n":0,"o":177,"d":173,"g":0.022598870056497175,"e":0.017241379310344827,"rf":174,"rs":"opt"},{"i":"fastxgemm-n2r6s0t2","c":"tl_feasible","s":"time_limit","r":8.002,"l":0.016,"w":8.18,"n":304,"o":526.9999999999998,"d":27.000000000000018,"g":0.9487666034155597,"e":1.291304347826086,"rf":230,"rs":"opt"},{"i":"fhnw-binpack4-4","c":"tl_dual_only","s":"time_limit","r":8.002,"l":0.002,"w":8.16,"n":6095,"o":null,"d":0,"g":null,"e":null,"rf":null,"rs":"inf"},{"i":"fhnw-binpack4-48","c":"tl_dual_only","s":"time_limit","r":8.008,"l":0.012,"w":8.18,"n":207,"o":null,"d":0,"g":null,"e":null,"rf":0,"rs":"opt"},{"i":"fiball","c":"tl_feasible","s":"time_limit","r":8.036,"l":0.076,"w":8.27,"n":0,"o":167,"d":138,"g":0.17365269461077845,"e":0.21014492753623187,"rf":138,"rs":"opt"},{"i":"gen-ip002","c":"tl_feasible","s":"time_limit","r":8.001,"l":0.001,"w":8.16,"n":11921,"o":-4762.7873726,"d":-4836.621588079597,"g":0.01550231192439131,"e":0.0043785925517983585,"rf":-4783.733392,"rs":"opt"},{"i":"gen-ip054","c":"tl_feasible","s":"time_limit","r":8.002,"l":0.001,"w":8.16,"n":24247,"o":6880.072492661,"d":6769.133914773711,"g":0.016124623396865063,"e":0.005716568817727289,"rf":6840.96564179,"rs":"opt"},{"i":"germanrr","c":"tl_dual_only","s":"time_limit","r":8.133,"l":0.092,"w":8.39,"n":0,"o":null,"d":46264516.40910949,"g":null,"e":null,"rf":47095869.649,"rs":"opt"},{"i":"gfd-schedulen180f7d50m30k18","c":"tl_no_bound","s":"time_limit","r":8.248,"l":1.371,"w":9.82,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":1,"rs":"opt"},{"i":"glass-sc","c":"tl_feasible","s":"time_limit","r":8.006,"l":0.038,"w":8.21,"n":1,"o":23,"d":15,"g":0.34782608695652173,"e":0,"rf":23,"rs":"opt"},{"i":"glass4","c":"tl_feasible","s":"time_limit","r":8.005,"l":0.002,"w":8.16,"n":4285,"o":1900018300,"d":800004835.238185,"g":0.5789488789459634,"e":0.5833319583477706,"rf":1200012600,"rs":"opt"},{"i":"gmu-35-40","c":"tl_feasible","s":"time_limit","r":8.008,"l":0.005,"w":8.17,"n":838,"o":-2405794.9916,"d":-2406896.99108248,"g":0.0004580604275626357,"e":0.00038989661761654307,"rf":-2406733.3688,"rs":"opt"},{"i":"gmu-35-50","c":"tl_feasible","s":"time_limit","r":8.009,"l":0.011,"w":8.17,"n":255,"o":-2607195.6421,"d":-2608070.3049725564,"g":0.00033548033696929945,"e":0.0002924463520857911,"rf":-2607958.33,"rs":"opt"},{"i":"graph20-20-1rand","c":"tl_feasible","s":"time_limit","r":8.003,"l":0.019,"w":8.18,"n":0,"o":-8,"d":-34,"g":3.25,"e":0.1111111111111111,"rf":-9,"rs":"opt"},{"i":"graphdraw-domain","c":"tl_feasible","s":"time_limit","r":8.005,"l":0.003,"w":8.16,"n":1883,"o":21744,"d":13016.000000000004,"g":0.4013980868285502,"e":0.10454129838463883,"rf":19686,"rs":"opt"},{"i":"h80x6320d","c":"tl_feasible","s":"time_limit","r":8.027,"l":0.023,"w":8.21,"n":0,"o":6382.099049999881,"d":6327.919770827062,"g":0.008489257021609452,"e":2.748124846663665e-10,"rf":6382.099048246,"rs":"opt"},{"i":"highschool1-aigio","c":"tl_feasible","s":"time_limit","r":8.191,"l":1.349,"w":9.75,"n":0,"o":16966,"d":0,"g":1,"e":169660000000000,"rf":0,"rs":"opt"},{"i":"hypothyroid-k1","c":"tl_feasible","s":"time_limit","r":10.852,"l":0.188,"w":11.21,"n":0,"o":-2692,"d":-2902,"g":0.07800891530460624,"e":0.055769905296387236,"rf":-2851,"rs":"opt"},{"i":"ic97_potential","c":"tl_feasible","s":"time_limit","r":8.004,"l":0.003,"w":8.16,"n":503,"o":4043.9999999999995,"d":3908.1031083050025,"g":0.03360457262487564,"e":0.025875190258751787,"rf":3942,"rs":"opt"},{"i":"icir97_tension","c":"tl_feasible","s":"time_limit","r":8.004,"l":0.013,"w":8.19,"n":1,"o":6401.999999999993,"d":6358.504308377126,"g":0.006794078666489638,"e":0.004235294117645918,"rf":6375,"rs":"opt"},{"i":"irish-electricity","c":"tl_dual_only","s":"time_limit","r":8.075,"l":0.344,"w":8.6,"n":0,"o":null,"d":23006.285079999998,"g":null,"e":null,"rf":3723497.591396,"rs":"opt"},{"i":"irp","c":"tl_feasible","s":"time_limit","r":8.018,"l":0.066,"w":8.24,"n":0,"o":13870.674791,"d":12141.96890750489,"g":0.1246302656174148,"e":0.14072806972850438,"rf":12159.492835397,"rs":"opt"},{"i":"istanbul-no-cutoff","c":"tl_feasible","s":"time_limit","r":8.017,"l":0.082,"w":8.27,"n":0,"o":215.06900847688448,"d":71.35852039938709,"g":0.668206400797832,"e":0.053837757572000794,"rf":204.08170701,"rs":"opt"},{"i":"k1mushroom","c":"tl_no_bound","s":"time_limit","r":8.877,"l":0.78,"w":9.88,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":-3288,"rs":"opt"},{"i":"lectsched-5-obj","c":"tl_dual_only","s":"time_limit","r":8.033,"l":0.155,"w":8.37,"n":0,"o":null,"d":15,"g":null,"e":null,"rf":24,"rs":"opt"},{"i":"leo1","c":"tl_feasible","s":"time_limit","r":8.003,"l":0.067,"w":8.23,"n":0,"o":431341478.24,"d":396155235.5432596,"g":0.08157398365747388,"e":0.06707594029236996,"rf":404227536.16,"rs":"opt"},{"i":"leo2","c":"tl_feasible","s":"time_limit","r":8.094,"l":0.105,"w":8.37,"n":0,"o":444725674.3999999,"d":391523608.3946019,"g":0.11962895121172264,"e":0.10059515613475807,"rf":404077441.12,"rs":"opt"},{"i":"lotsize","c":"tl_feasible","s":"time_limit","r":8.008,"l":0.006,"w":8.17,"n":0,"o":1819133.9999998366,"d":1439656.7567514598,"g":0.2086032382707436,"e":0.2289826678240614,"rf":1480195,"rs":"opt"},{"i":"mad","c":"tl_feasible","s":"time_limit","r":8.003,"l":0.002,"w":8.16,"n":6640,"o":0.3186000000000004,"d":0,"g":1,"e":10.888059701492551,"rf":0.0268,"rs":"opt"},{"i":"map10","c":"tl_feasible","s":"time_limit","r":8.065,"l":0.689,"w":8.93,"n":0,"o":-203.99999999999997,"d":-587.0218299770293,"g":1.877557990083477,"e":0.5878787878787879,"rf":-495,"rs":"opt"},{"i":"map16715-04","c":"tl_feasible","s":"time_limit","r":8.02,"l":0.687,"w":8.89,"n":0,"o":-25,"d":-284.3476311588091,"g":10.373905246352365,"e":0.7747747747747747,"rf":-111,"rs":"opt"},{"i":"markshare_4_0","c":"tl_feasible","s":"time_limit","r":8.001,"l":0,"w":8.16,"n":85039,"o":4,"d":0,"g":1,"e":3,"rf":1,"rs":"opt"},{"i":"markshare2","c":"tl_feasible","s":"time_limit","r":8.001,"l":0.001,"w":8.16,"n":17896,"o":70.99999999999946,"d":0,"g":1,"e":69.99999999999946,"rf":1,"rs":"opt"},{"i":"mas74","c":"tl_feasible","s":"time_limit","r":8.001,"l":0.001,"w":8.15,"n":6633,"o":12235.392091899977,"d":10655.657391649138,"g":0.12911189836708614,"e":0.03679345298024663,"rf":11801.18572,"rs":"opt"},{"i":"mas76","c":"tl_feasible","s":"time_limit","r":8.001,"l":0.001,"w":8.15,"n":17307,"o":40005.05414199334,"d":39170.04013182854,"g":0.020872712912748982,"e":3.79935352824441e-9,"rf":40005.05399,"rs":"opt"},{"i":"mc11","c":"tl_feasible","s":"time_limit","r":8.004,"l":0.005,"w":8.16,"n":23,"o":11740,"d":11454,"g":0.02436115843270869,"e":0.004363076396612199,"rf":11689,"rs":"opt"},{"i":"mcsched","c":"tl_feasible","s":"time_limit","r":8.061,"l":0.006,"w":8.22,"n":101,"o":213827.0000000005,"d":193803,"g":0.09364579777109742,"e":0.009032008418551457,"rf":211913,"rs":"opt"},{"i":"mik-250-20-75-4","c":"tl_feasible","s":"time_limit","r":8.002,"l":0.005,"w":8.15,"n":3972,"o":-52301.00000001617,"d":-52853.4612030063,"g":0.01056310974914365,"e":3.091179483894299e-13,"rf":-52301,"rs":"opt"},{"i":"milo-v12-6-r2-40-1","c":"tl_feasible","s":"time_limit","r":8.003,"l":0.012,"w":8.18,"n":109,"o":331303.19477007864,"d":314381.21128271485,"g":0.05107703081193494,"e":0.014769771694376816,"rf":326481.14282799,"rs":"opt"},{"i":"momentum1","c":"tl_dual_only","s":"time_limit","r":8.015,"l":0.071,"w":8.25,"n":0,"o":null,"d":96261.67394458756,"g":null,"e":null,"rf":109143.4935,"rs":"opt"},{"i":"mushroom-best","c":"tl_feasible","s":"time_limit","r":8.031,"l":0.136,"w":8.33,"n":0,"o":0.05533376123234914,"d":0.028808307082175588,"g":0.47937197037432333,"e":5.846185673114375e-10,"rf":0.0553337612,"rs":"opt"},{"i":"mzzv11","c":"tl_no_bound","s":"time_limit","r":8.914,"l":0.06,"w":9.14,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":-21718,"rs":"opt"},{"i":"mzzv42z","c":"tl_no_bound","s":"time_limit","r":8.563,"l":0.065,"w":8.79,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":-20540,"rs":"opt"},{"i":"n2seq36q","c":"tl_feasible","s":"time_limit","r":8.027,"l":0.155,"w":8.36,"n":0,"o":54200,"d":52000.00000000011,"g":0.04059040590405703,"e":0.038314176245210725,"rf":52200,"rs":"opt"},{"i":"n3div36","c":"tl_feasible","s":"time_limit","r":8.231,"l":0.281,"w":8.69,"n":0,"o":143200,"d":120200,"g":0.16061452513966482,"e":0.09480122324159021,"rf":130800,"rs":"opt"},{"i":"n5-3","c":"tl_feasible","s":"time_limit","r":8.005,"l":0.006,"w":8.18,"n":2,"o":8515,"d":7861.890699328006,"g":0.07670103354926529,"e":0.05058605798889575,"rf":8105,"rs":"opt"},{"i":"neos-1122047","c":"optimal","s":"optimal","r":6.127,"l":0.136,"w":6.44,"n":1,"o":161,"d":161,"g":0,"e":0,"rf":161,"rs":"opt"},{"i":"neos-1171448","c":"tl_feasible","s":"time_limit","r":8.006,"l":0.068,"w":8.23,"n":0,"o":-308,"d":-308.9999999999736,"g":0.0032467532466676123,"e":0.003236245954692557,"rf":-309,"rs":"opt"},{"i":"neos-1171737","c":"tl_feasible","s":"time_limit","r":8.006,"l":0.029,"w":8.19,"n":0,"o":-189,"d":-194.99999999999307,"g":0.03174603174599505,"e":0.03076923076923077,"rf":-195,"rs":"opt"},{"i":"neos-1354092","c":"tl_dual_only","s":"time_limit","r":8.008,"l":0.075,"w":8.24,"n":0,"o":null,"d":0,"g":null,"e":null,"rf":46,"rs":"opt"},{"i":"neos-1445765","c":"tl_feasible","s":"time_limit","r":8.008,"l":0.03,"w":8.2,"n":1,"o":-15259.000000000036,"d":-18636,"g":0.22131201258273514,"e":0.14193330709103996,"rf":-17783,"rs":"opt"},{"i":"neos-1456979","c":"tl_feasible","s":"time_limit","r":8.007,"l":0.025,"w":8.2,"n":0,"o":186,"d":171,"g":0.08064516129032258,"e":0.056818181818181816,"rf":176,"rs":"opt"},{"i":"neos-1582420","c":"tl_feasible","s":"time_limit","r":8.008,"l":0.024,"w":8.2,"n":0,"o":91.99999999999994,"d":89,"g":0.032608695652173315,"e":0.010989010989010364,"rf":91,"rs":"opt"},{"i":"neos-2075418-temuka","c":"tl_no_bound","s":"time_limit","r":8.263,"l":3.3,"w":11.8,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":null,"rs":"inf"},{"i":"neos-2657525-crna","c":"tl_dual_only","s":"time_limit","r":8.002,"l":0.002,"w":8.16,"n":1789,"o":null,"d":0,"g":null,"e":null,"rf":1.810748,"rs":"opt"},{"i":"neos-2746589-doon","c":"tl_dual_only","s":"time_limit","r":8.091,"l":0.186,"w":8.44,"n":0,"o":null,"d":1991,"g":null,"e":null,"rf":2008.2,"rs":"opt"},{"i":"neos-2978193-inde","c":"tl_feasible","s":"time_limit","r":8.005,"l":0.04,"w":8.21,"n":163,"o":-2.3880616860000003,"d":-2.418518185999997,"g":0.012753648776557002,"e":1.6749983719152016e-9,"rf":-2.38806169,"rs":"opt"},{"i":"neos-2987310-joes","c":"optimal","s":"optimal","r":5.768,"l":0.273,"w":6.22,"n":1,"o":-607702988.290905,"d":-607702988.290905,"g":0,"e":1.4966116198358187e-11,"rf":-607702988.3,"rs":"opt"},{"i":"neos-3004026-krka","c":"tl_dual_only","s":"time_limit","r":8.006,"l":0.039,"w":8.21,"n":229,"o":null,"d":0,"g":null,"e":null,"rf":0,"rs":"opt"},{"i":"neos-3024952-loue","c":"tl_dual_only","s":"time_limit","r":8.263,"l":0.013,"w":8.44,"n":0,"o":null,"d":25332,"g":null,"e":null,"rf":26756,"rs":"opt"},{"i":"neos-3046615-murg","c":"tl_feasible","s":"time_limit","r":8.001,"l":0.001,"w":8.16,"n":7075,"o":1601.9999999999745,"d":1559,"g":0.026841448189747326,"e":0.001249999999984084,"rf":1600,"rs":"opt"},{"i":"neos-3083819-nubu","c":"optimal","s":"optimal","r":6.656,"l":0.018,"w":6.83,"n":429,"o":6307995.996387894,"d":6307373,"g":0.00009876296501313692,"e":5.726233394324157e-10,"rf":6307996,"rs":"opt"},{"i":"neos-3216931-puriri","c":"tl_dual_only","s":"time_limit","r":8.01,"l":0.044,"w":8.2,"n":0,"o":null,"d":60228.84480709536,"g":null,"e":null,"rf":71320,"rs":"opt"},{"i":"neos-3381206-awhea","c":"optimal","s":"optimal","r":2.461,"l":0.004,"w":2.62,"n":282,"o":452.9999999999999,"d":452.9999999999999,"g":0,"e":2.509643216812716e-16,"rf":453,"rs":"opt"},{"i":"neos-3402294-bobin","c":"tl_feasible","s":"time_limit","r":8.023,"l":1.713,"w":9.98,"n":0,"o":0.31099999999999994,"d":0.06725000000000854,"g":0.7837620578777861,"e":3.624535315985163,"rf":0.0672499999999995,"rs":"opt"},{"i":"neos-3402454-bohle","c":"tl_no_bound","s":"time_limit","r":16.223,"l":9.114,"w":25.91,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":null,"rs":"inf"},{"i":"neos-3555904-turama","c":"tl_dual_only","s":"time_limit","r":8.008,"l":0.542,"w":8.72,"n":0,"o":null,"d":-41.4,"g":null,"e":null,"rf":-34.7,"rs":"opt"},{"i":"neos-3627168-kasai","c":"tl_feasible","s":"time_limit","r":8.001,"l":0.004,"w":8.17,"n":319,"o":988585.6199999985,"d":973685.8084140815,"g":0.015071847379205297,"e":1.5308731516347087e-15,"rf":988585.62,"rs":"opt"},{"i":"neos-3656078-kumeu","c":"tl_dual_only","s":"time_limit","r":8.008,"l":0.046,"w":8.21,"n":0,"o":null,"d":-18000.3,"g":null,"e":null,"rf":-13172.2,"rs":"opt"},{"i":"neos-3754480-nidda","c":"tl_feasible","s":"time_limit","r":8,"l":0.001,"w":8.15,"n":9450,"o":14892.539885482649,"d":-935060.429073985,"g":63.78716970135419,"e":0.1507411971714689,"rf":12941.69351205,"rs":"opt"},{"i":"neos-3988577-wolgan","c":"tl_dual_only","s":"time_limit","r":8.02,"l":0.177,"w":8.35,"n":0,"o":null,"d":0,"g":null,"e":null,"rf":null,"rs":"inf"},{"i":"neos-4300652-rahue","c":"tl_feasible","s":"time_limit","r":8.029,"l":0.152,"w":8.34,"n":0,"o":3.1182,"d":0.03606,"g":0.9884356359438138,"e":0.45601419499439666,"rf":2.1416,"rs":"opt"},{"i":"neos-4338804-snowy","c":"tl_feasible","s":"time_limit","r":8.018,"l":0.005,"w":8.19,"n":1718,"o":1527,"d":1447,"g":0.05239030779305828,"e":0.038069340584636305,"rf":1471,"rs":"opt"},{"i":"neos-4387871-tavua","c":"tl_feasible","s":"time_limit","r":8.004,"l":0.015,"w":8.19,"n":0,"o":34.79893999999986,"d":24.35086,"g":0.30024132918990926,"e":0.042360985878640005,"rf":33.384729927,"rs":"opt"},{"i":"neos-4413714-turia","c":"tl_feasible","s":"time_limit","r":8.057,"l":0.523,"w":8.76,"n":0,"o":70.02802822,"d":43.47465101,"g":0.3791821344245182,"e":0.5434818256042715,"rf":45.3701670199998,"rs":"opt"},{"i":"neos-4532248-waihi","c":"tl_no_bound","s":"time_limit","r":24.599,"l":0.465,"w":25.25,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":61.6,"rs":"opt"},{"i":"neos-4647030-tutaki","c":"tl_no_bound","s":"time_limit","r":16.099,"l":1.647,"w":17.98,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":27265.706,"rs":"opt"},{"i":"neos-4722843-widden","c":"tl_no_bound","s":"time_limit","r":8.22,"l":0.261,"w":8.65,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":25009.662227,"rs":"opt"},{"i":"neos-4738912-atrato","c":"tl_feasible","s":"time_limit","r":8.074,"l":0.013,"w":8.25,"n":0,"o":294034480.36685,"d":282646968.7562225,"g":0.03872849060565953,"e":0.03669075466601392,"rf":283627956.595,"rs":"opt"},{"i":"neos-4763324-toguru","c":"tl_no_bound","s":"time_limit","r":8.66,"l":0.235,"w":9.06,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":1613.03884585,"rs":"opt"},{"i":"neos-4954672-berkel","c":"tl_feasible","s":"time_limit","r":8.007,"l":0.005,"w":8.16,"n":451,"o":2759224,"d":2077228.4716830354,"g":0.2471693230839412,"e":0.05607740621806477,"rf":2612710,"rs":"opt"},{"i":"neos-5049753-cuanza","c":"tl_feasible","s":"time_limit","r":8.1,"l":0.963,"w":9.26,"n":0,"o":624,"d":0,"g":1,"e":0.11032029029079676,"rf":561.9999971689,"rs":"opt"},{"i":"neos-5052403-cygnet","c":"tl_feasible","s":"time_limit","r":10.287,"l":2.003,"w":12.56,"n":0,"o":203,"d":0,"g":1,"e":0.11538461538461539,"rf":182,"rs":"opt"},{"i":"neos-5093327-huahum","c":"tl_dual_only","s":"time_limit","r":8.011,"l":0.343,"w":8.53,"n":0,"o":null,"d":4673.87867738582,"g":null,"e":null,"rf":6260,"rs":"opt"},{"i":"neos-5104907-jarama","c":"tl_dual_only","s":"time_limit","r":8.576,"l":1.668,"w":10.46,"n":0,"o":null,"d":0,"g":null,"e":null,"rf":935,"rs":"opt"},{"i":"neos-5107597-kakapo","c":"tl_feasible","s":"time_limit","r":8.002,"l":0.015,"w":8.18,"n":272,"o":244548.00000000015,"d":612.2220848664919,"g":0.9974965156743605,"e":66.0913580246914,"rf":3645,"rs":"opt"},{"i":"neos-5114902-kasavu","c":"tl_feasible","s":"time_limit","r":19.45,"l":3.362,"w":23.07,"n":0,"o":766,"d":0,"g":1,"e":0.16946564885496182,"rf":655,"rs":"opt"},{"i":"neos-5188808-nattai","c":"tl_feasible","s":"time_limit","r":8.014,"l":0.081,"w":8.26,"n":0,"o":1.3757252939999973,"d":0,"g":1,"e":11.47442962587471,"rf":0.110283623,"rs":"opt"},{"i":"neos-5195221-niemur","c":"tl_dual_only","s":"time_limit","r":8.016,"l":0.121,"w":8.31,"n":0,"o":null,"d":0.0007019595141425864,"g":null,"e":null,"rf":0.0038354326,"rs":"opt"},{"i":"neos-631710","c":"tl_no_bound","s":"time_limit","r":8.234,"l":0.597,"w":9.02,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":203,"rs":"opt"},{"i":"neos-662469","c":"tl_feasible","s":"time_limit","r":31.735,"l":0.108,"w":32.01,"n":0,"o":1489178,"d":184363.5,"g":0.876197808455403,"e":7.07667859854648,"rf":184380,"rs":"opt"},{"i":"neos-787933","c":"tl_no_bound","s":"time_limit","r":8.132,"l":0.335,"w":8.64,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":30,"rs":"opt"},{"i":"neos-827175","c":"optimal","s":"optimal","r":0.957,"l":0.085,"w":1.22,"n":1,"o":112.00196,"d":112.00152,"g":0.0000039285026797526885,"e":0.000003928518112946623,"rf":112.00152,"rs":"opt"},{"i":"neos-848589","c":"tl_no_bound","s":"time_limit","r":18.776,"l":0.931,"w":19.93,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":2351.4031,"rs":"opt"},{"i":"neos-860300","c":"tl_feasible","s":"time_limit","r":8.024,"l":0.15,"w":8.34,"n":0,"o":3201,"d":3055,"g":0.04561074664167448,"e":0,"rf":3201,"rs":"opt"},{"i":"neos-873061","c":"tl_feasible","s":"time_limit","r":8.955,"l":0.413,"w":9.54,"n":0,"o":125.7176553891,"d":108.82673927979691,"g":0.13435595865214944,"e":0.10612190796839925,"rf":113.6562385063,"rs":"opt"},{"i":"neos-911970","c":"tl_feasible","s":"time_limit","r":8.002,"l":0.002,"w":8.16,"n":1043,"o":55.490000000011484,"d":54.502485313173416,"g":0.017796263954547916,"e":0.013330898466243359,"rf":54.76,"rs":"opt"},{"i":"neos-933966","c":"tl_feasible","s":"time_limit","r":8.008,"l":0.119,"w":8.29,"n":0,"o":38464,"d":318.00000000000034,"g":0.9917325291181365,"e":119.95597484276729,"rf":318,"rs":"opt"},{"i":"neos-950242","c":"tl_feasible","s":"time_limit","r":8.007,"l":0.07,"w":8.24,"n":5,"o":4,"d":2.0000000000000036,"g":0.4999999999999991,"e":0,"rf":4,"rs":"opt"},{"i":"neos-957323","c":"tl_feasible","s":"time_limit","r":8.032,"l":0.262,"w":8.46,"n":0,"o":-237.733619756,"d":-440.422883955,"g":0.8525898205185783,"e":0.00009699724884500194,"rf":-237.7566815,"rs":"opt"},{"i":"neos-960392","c":"optimal","s":"optimal","r":7.65,"l":0.131,"w":7.96,"n":1,"o":-238.00000000000222,"d":-238.00000000000222,"g":0,"e":9.314677880552574e-15,"rf":-238,"rs":"opt"},{"i":"neos17","c":"optimal","s":"optimal","r":4.251,"l":0.012,"w":4.43,"n":349,"o":0.15000257742257742,"d":0.1499909123748857,"g":0.00007776564837845237,"e":1.505134948571246e-10,"rf":0.1500025774,"rs":"opt"},{"i":"neos5","c":"tl_feasible","s":"time_limit","r":8,"l":0.001,"w":8.17,"n":17136,"o":14.999999999983551,"d":13.75000000000049,"g":0.08333333333229542,"e":1.0966042888564214e-12,"rf":15,"rs":"opt"},{"i":"neos8","c":"optimal","s":"optimal","r":3.255,"l":0.188,"w":3.61,"n":1,"o":-3719,"d":-3719,"g":0,"e":0,"rf":-3719,"rs":"opt"},{"i":"neos859080","c":"infeasible","s":"infeasible","r":0.132,"l":0.004,"w":0.29,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":null,"rs":"inf"},{"i":"net12","c":"tl_feasible","s":"time_limit","r":8.007,"l":0.063,"w":8.24,"n":0,"o":255,"d":131,"g":0.48627450980392156,"e":0.19158878504672897,"rf":214,"rs":"opt"},{"i":"netdiversion","c":"tl_feasible","s":"time_limit","r":8.054,"l":0.55,"w":8.78,"n":0,"o":1182,"d":0,"g":1,"e":3.884297520661157,"rf":242,"rs":"opt"},{"i":"nexp-150-20-8-5","c":"tl_feasible","s":"time_limit","r":8.013,"l":0.037,"w":8.2,"n":0,"o":549,"d":44,"g":0.9198542805100182,"e":1.3766233766233766,"rf":231,"rs":"opt"},{"i":"ns1116954","c":"optimal","s":"optimal","r":3.196,"l":0.307,"w":3.67,"n":1,"o":0,"d":0,"g":0,"e":0,"rf":0,"rs":"opt"},{"i":"ns1208400","c":"tl_dual_only","s":"time_limit","r":8.001,"l":0.038,"w":8.2,"n":0,"o":null,"d":0,"g":null,"e":null,"rf":2,"rs":"opt"},{"i":"ns1644855","c":"tl_dual_only","s":"time_limit","r":12.637,"l":0.862,"w":13.68,"n":0,"o":null,"d":-200000,"g":null,"e":null,"rf":-1524.33333333333,"rs":"opt"},{"i":"ns1760995","c":"tl_no_bound","s":"time_limit","r":43.59,"l":1.522,"w":45.32,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":-549.21438505,"rs":"opt"},{"i":"ns1830653","c":"tl_feasible","s":"time_limit","r":8.005,"l":0.045,"w":8.21,"n":101,"o":26621.999999996922,"d":12622.000000000531,"g":0.5258808504243863,"e":0.29095141111419465,"rf":20622,"rs":"opt"},{"i":"ns1952667","c":"tl_dual_only","s":"time_limit","r":9.079,"l":0.141,"w":9.38,"n":0,"o":null,"d":0,"g":null,"e":null,"rf":0,"rs":"opt"},{"i":"nu25-pr12","c":"optimal","s":"optimal","r":4.422,"l":0.014,"w":4.6,"n":33,"o":53905,"d":53900,"g":0.00009275577404693442,"e":0,"rf":53905,"rs":"opt"},{"i":"nursesched-medium-hint03","c":"tl_no_bound","s":"time_limit","r":8.596,"l":0.521,"w":9.28,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":115,"rs":"opt"},{"i":"nursesched-sprint02","c":"tl_feasible","s":"time_limit","r":8.203,"l":0.155,"w":8.52,"n":0,"o":542,"d":57,"g":0.8948339483394834,"e":8.344827586206897,"rf":58,"rs":"opt"},{"i":"nw04","c":"tl_no_bound","s":"time_limit","r":8.048,"l":0.358,"w":8.59,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":16862,"rs":"opt"},{"i":"opm2-z10-s4","c":"tl_feasible","s":"time_limit","r":8.046,"l":0.325,"w":8.55,"n":0,"o":0,"d":-316281,"g":null,"e":1,"rf":-33269,"rs":"opt"},{"i":"p200x1188c","c":"optimal","s":"optimal","r":0.448,"l":0.004,"w":0.61,"n":1,"o":15078,"d":15078,"g":0,"e":0,"rf":15078,"rs":"opt"},{"i":"peg-solitaire-a3","c":"tl_dual_only","s":"time_limit","r":8.017,"l":0.036,"w":8.22,"n":0,"o":null,"d":1.0000000000011813,"g":null,"e":null,"rf":1,"rs":"opt"},{"i":"pg","c":"tl_feasible","s":"time_limit","r":8.003,"l":0.005,"w":8.18,"n":33,"o":-8544.863415367605,"d":-8756.57271317896,"g":0.024776206186117037,"e":0.014926686391902068,"rf":-8674.34260712,"rs":"opt"},{"i":"pg5_34","c":"tl_feasible","s":"time_limit","r":8.003,"l":0.006,"w":8.18,"n":252,"o":-14324.807772440916,"d":-14365.88516214115,"g":0.0028675700472059504,"e":0.0010143886619298481,"rf":-14339.35345,"rs":"opt"},{"i":"physiciansched3-3","c":"tl_dual_only","s":"time_limit","r":8.81,"l":0.777,"w":9.77,"n":0,"o":null,"d":733691.1666666667,"g":null,"e":null,"rf":2623271.326667,"rs":"opt"},{"i":"physiciansched6-2","c":"optimal","s":"optimal","r":6.645,"l":0.456,"w":7.27,"n":1,"o":49324,"d":49324,"g":0,"e":0,"rf":49324,"rs":"opt"},{"i":"piperout-08","c":"tl_no_bound","s":"time_limit","r":8.335,"l":0.049,"w":8.56,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":125055,"rs":"opt"},{"i":"piperout-27","c":"tl_no_bound","s":"time_limit","r":8.392,"l":0.057,"w":8.62,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":8124,"rs":"opt"},{"i":"pk1","c":"tl_feasible","s":"time_limit","r":8.001,"l":0.001,"w":8.16,"n":17904,"o":14.999999000000015,"d":0,"g":1,"e":0.3636362727272741,"rf":11,"rs":"opt"},{"i":"proteindesign121hz512p9","c":"tl_dual_only","s":"time_limit","r":8.11,"l":0.438,"w":8.73,"n":0,"o":null,"d":1429,"g":null,"e":null,"rf":1473,"rs":"opt"},{"i":"proteindesign122trx11p8","c":"tl_dual_only","s":"time_limit","r":8.285,"l":0.342,"w":8.81,"n":0,"o":null,"d":1726,"g":null,"e":null,"rf":1747,"rs":"opt"},{"i":"qap10","c":"tl_feasible","s":"time_limit","r":8.734,"l":0.012,"w":8.91,"n":0,"o":482,"d":334,"g":0.3070539419087137,"e":0.4176470588235294,"rf":340,"rs":"opt"},{"i":"radiationm18-12-05","c":"tl_dual_only","s":"time_limit","r":8.006,"l":0.12,"w":8.29,"n":81,"o":null,"d":17565.000000000004,"g":null,"e":null,"rf":17566,"rs":"opt"},{"i":"radiationm40-10-02","c":"tl_dual_only","s":"time_limit","r":8.022,"l":0.548,"w":8.74,"n":0,"o":null,"d":155324,"g":null,"e":null,"rf":155328,"rs":"opt"},{"i":"rail01","c":"tl_dual_only","s":"time_limit","r":8.029,"l":0.325,"w":8.53,"n":0,"o":null,"d":-172.79190456666666,"g":null,"e":null,"rf":-70.5699643,"rs":"opt"},{"i":"rail02","c":"tl_dual_only","s":"time_limit","r":8.049,"l":0.704,"w":8.94,"n":0,"o":null,"d":-2475.5961666666667,"g":null,"e":null,"rf":-200.4499077,"rs":"opt"},{"i":"rail507","c":"tl_feasible","s":"time_limit","r":8.16,"l":0.313,"w":8.64,"n":0,"o":195,"d":173,"g":0.11282051282051282,"e":0.1206896551724138,"rf":174,"rs":"opt"},{"i":"ran14x18-disj-8","c":"tl_feasible","s":"time_limit","r":8.001,"l":0.005,"w":8.18,"n":263,"o":3736.0000000112905,"d":3491.9791670434106,"g":0.06531606878135504,"e":0.006465517244420923,"rf":3712,"rs":"opt"},{"i":"rd-rplusc-21","c":"tl_no_bound","s":"time_limit","r":8.422,"l":0.529,"w":9.13,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":165395.275295,"rs":"opt"},{"i":"reblock115","c":"tl_feasible","s":"time_limit","r":8.757,"l":0.013,"w":8.92,"n":0,"o":0,"d":-38813858.61890153,"g":null,"e":1,"rf":-36800603.2332,"rs":"opt"},{"i":"rmatr100-p10","c":"tl_feasible","s":"time_limit","r":8.005,"l":0.022,"w":8.18,"n":2,"o":425.0000000000023,"d":363.4633283506455,"g":0.14479216858672106,"e":0.004728132387712231,"rf":423,"rs":"opt"},{"i":"rmatr200-p5","c":"tl_feasible","s":"time_limit","r":8.013,"l":0.124,"w":8.3,"n":0,"o":6632.999999999977,"d":3285.763366387366,"g":0.5046338962177932,"e":0.46715328467152784,"rf":4521,"rs":"opt"},{"i":"rocI-4-11","c":"tl_feasible","s":"time_limit","r":8.006,"l":0.03,"w":8.19,"n":629,"o":-3030303,"d":-11070403,"g":2.6532330265323303,"e":0.4966443822575418,"rf":-6020203,"rs":"opt"},{"i":"rocII-5-11","c":"tl_dual_only","s":"time_limit","r":8.012,"l":0.214,"w":8.39,"n":0,"o":null,"d":-11.837902625235024,"g":null,"e":null,"rf":-6.675504731538,"rs":"opt"},{"i":"rococoB10-011000","c":"tl_feasible","s":"time_limit","r":8.003,"l":0.012,"w":8.17,"n":2,"o":30539,"d":11942,"g":0.608959035986771,"e":0.5702092652578539,"rf":19449,"rs":"opt"},{"i":"rococoC10-001000","c":"tl_feasible","s":"time_limit","r":8.002,"l":0.009,"w":8.17,"n":119,"o":11917,"d":10183,"g":0.14550641940085593,"e":0.03987783595113438,"rf":11460,"rs":"opt"},{"i":"roi2alpha3n4","c":"tl_feasible","s":"time_limit","r":8.199,"l":0.493,"w":8.86,"n":0,"o":-11.42011928407,"d":-99.17999999999999,"g":7.6846728596212515,"e":0.8193261953373548,"rf":-63.20849503,"rs":"opt"},{"i":"roi5alpha10n8","c":"tl_no_bound","s":"time_limit","r":9.23,"l":1.477,"w":10.89,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":-52.322274351,"rs":"opt"},{"i":"roll3000","c":"tl_feasible","s":"time_limit","r":8.002,"l":0.013,"w":8.16,"n":2,"o":13019.999999999967,"d":12649.30708377242,"g":0.028471038112714852,"e":0.010085338097800687,"rf":12889.999992,"rs":"opt"},{"i":"s100","c":"tl_no_bound","s":"time_limit","r":8.282,"l":1.837,"w":10.33,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":-0.1697235270583,"rs":"opt"},{"i":"s250r10","c":"tl_no_bound","s":"time_limit","r":8.227,"l":1.341,"w":9.75,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":-0.1717804834232,"rs":"opt"},{"i":"satellites2-40","c":"tl_feasible","s":"time_limit","r":8.043,"l":0.164,"w":8.39,"n":0,"o":111,"d":-35,"g":1.3153153153153154,"e":6.842105263157895,"rf":-19,"rs":"opt"},{"i":"satellites2-60-fs","c":"tl_feasible","s":"time_limit","r":8.051,"l":0.082,"w":8.31,"n":0,"o":78,"d":-35,"g":1.4487179487179487,"e":5.1052631578731305,"rf":-19.0000000001,"rs":"opt"},{"i":"savsched1","c":"tl_feasible","s":"time_limit","r":12.127,"l":1.473,"w":13.8,"n":0,"o":81005.5,"d":58.79999999998108,"g":0.9992741233619941,"e":24.17496969885322,"rf":3217.7,"rs":"opt"},{"i":"sct2","c":"tl_feasible","s":"time_limit","r":8.002,"l":0.015,"w":8.18,"n":151,"o":-225.8552366874396,"d":-231.06356706666585,"g":0.02306048093289972,"e":0.02222582895855804,"rf":-230.9891623,"rs":"opt"},{"i":"seymour","c":"tl_feasible","s":"time_limit","r":8.002,"l":0.017,"w":8.18,"n":2,"o":425,"d":409,"g":0.03764705882352941,"e":0.004728132387706856,"rf":423,"rs":"opt"},{"i":"seymour1","c":"tl_feasible","s":"time_limit","r":8.002,"l":0.017,"w":8.18,"n":6,"o":413.4328181717492,"d":405.87458673134756,"g":0.018281643614614512,"e":0.006497937312175047,"rf":410.76370139,"rs":"opt"},{"i":"sing326","c":"tl_dual_only","s":"time_limit","r":8.387,"l":0.175,"w":8.72,"n":0,"o":null,"d":7720954.360832114,"g":null,"e":null,"rf":7753674.85376,"rs":"opt"},{"i":"sing44","c":"tl_dual_only","s":"time_limit","r":8.049,"l":0.187,"w":8.4,"n":0,"o":null,"d":7029.531935999999,"g":null,"e":null,"rf":8128831.1772,"rs":"opt"},{"i":"snp-02-004-104","c":"tl_dual_only","s":"time_limit","r":8.059,"l":0.558,"w":8.8,"n":0,"o":null,"d":577508723.8058612,"g":null,"e":null,"rf":586803238.657,"rs":"opt"},{"i":"sorrell3","c":"tl_feasible","s":"time_limit","r":8.008,"l":0.516,"w":8.71,"n":0,"o":-15,"d":-47,"g":2.1333333333333333,"e":0.0625,"rf":-16,"rs":"opt"},{"i":"sp150x300d","c":"optimal","s":"optimal","r":0.036,"l":0.005,"w":0.2,"n":1,"o":69.00000000000001,"d":69,"g":2.0595441616234783e-16,"e":2.0595441616234788e-16,"rf":69,"rs":"opt"},{"i":"sp97ar","c":"tl_feasible","s":"time_limit","r":8.011,"l":0.168,"w":8.36,"n":0,"o":717861580.16,"d":654557374.3475994,"g":0.0881844182248771,"e":0.08650741032391346,"rf":660705645.759,"rs":"opt"},{"i":"sp98ar","c":"tl_feasible","s":"time_limit","r":8.013,"l":0.22,"w":8.41,"n":0,"o":983273664,"d":526298794.45886004,"g":0.46474840756147817,"e":0.856141705841524,"rf":529740623.2,"rs":"opt"},{"i":"splice1k1","c":"tl_no_bound","s":"time_limit","r":8.308,"l":0.763,"w":9.3,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":-394,"rs":"opt"},{"i":"square41","c":"tl_no_bound","s":"time_limit","r":17.995,"l":6.688,"w":25.09,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":15,"rs":"opt"},{"i":"square47","c":"tl_no_bound","s":"time_limit","r":9.311,"l":13.182,"w":23.03,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":15.99999999979,"rs":"opt"},{"i":"supportcase10","c":"tl_feasible","s":"time_limit","r":8.032,"l":0.427,"w":8.63,"n":0,"o":8,"d":0,"g":1,"e":0.14285714285714285,"rf":7,"rs":"opt"},{"i":"supportcase12","c":"tl_feasible","s":"time_limit","r":8.041,"l":2.099,"w":10.36,"n":0,"o":-7026.654280185014,"d":-7559.533053738847,"g":0.07583677128623477,"e":0.07049096416913243,"rf":-7559.533053817,"rs":"opt"},{"i":"supportcase18","c":"tl_feasible","s":"time_limit","r":8.035,"l":0.023,"w":8.22,"n":1,"o":49.99999999999999,"d":48,"g":0.03999999999999986,"e":0.04166666666666652,"rf":48,"rs":"opt"},{"i":"supportcase19","c":"tl_no_bound","s":"time_limit","r":8.111,"l":3.839,"w":12.19,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":12677206,"rs":"opt"},{"i":"supportcase22","c":"tl_dual_only","s":"time_limit","r":8.055,"l":1.287,"w":9.57,"n":0,"o":null,"d":0,"g":null,"e":null,"rf":null,"rs":"inf"},{"i":"supportcase26","c":"tl_feasible","s":"time_limit","r":8.004,"l":0.002,"w":8.16,"n":781,"o":1989.0670706607398,"d":1431.1624943442303,"g":0.28048555252145496,"e":0.1397856449172984,"rf":1745.123813,"rs":"opt"},{"i":"supportcase33","c":"tl_no_bound","s":"time_limit","r":8.184,"l":0.184,"w":8.53,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":-345,"rs":"opt"},{"i":"supportcase40","c":"tl_feasible","s":"time_limit","r":8.393,"l":0.096,"w":8.66,"n":0,"o":34359.82824718952,"d":23190.056876678602,"g":0.32508228184826726,"e":0.4165314099141996,"rf":24256.3122898,"rs":"opt"},{"i":"supportcase42","c":"tl_feasible","s":"time_limit","r":8.008,"l":0.28,"w":8.45,"n":0,"o":40,"d":0,"g":1,"e":4.155548888953553,"rf":7.75863072227,"rs":"opt"},{"i":"supportcase6","c":"tl_no_bound","s":"time_limit","r":8.579,"l":0.41,"w":9.17,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":51906.47737,"rs":"opt"},{"i":"supportcase7","c":"tl_feasible","s":"time_limit","r":8.623,"l":1.161,"w":9.98,"n":0,"o":956.9599,"d":-1267.3733334910467,"g":2.324374546405807,"e":1.8452043019783546,"rf":-1132.223177,"rs":"opt"},{"i":"swath1","c":"tl_feasible","s":"time_limit","r":8.02,"l":0.023,"w":8.23,"n":0,"o":379.07129575,"d":340.9025311012903,"g":0.10069020017248212,"e":0,"rf":379.07129575,"rs":"opt"},{"i":"swath3","c":"tl_feasible","s":"time_limit","r":8.193,"l":0.022,"w":8.4,"n":0,"o":404.7963972,"d":348.3589896687021,"g":0.139421714031248,"e":0.01768661953281791,"rf":397.76134365,"rs":"opt"},{"i":"tbfp-network","c":"tl_feasible","s":"time_limit","r":8.027,"l":0.17,"w":8.37,"n":0,"o":65.102777778,"d":0,"g":1,"e":1.6942951578549645,"rf":24.16319444,"rs":"opt"},{"i":"thor50dday","c":"tl_feasible","s":"time_limit","r":8.084,"l":0.325,"w":8.65,"n":0,"o":59092,"d":27773,"g":0.5300040614634807,"e":0.46205804488210406,"rf":40417,"rs":"opt"},{"i":"timtab1","c":"tl_feasible","s":"time_limit","r":8.019,"l":0.001,"w":8.21,"n":748,"o":835510.9999997998,"d":634880.7098816376,"g":0.24012884344815358,"e":0.09249684873373995,"rf":764772,"rs":"opt"},{"i":"tr12-30","c":"tl_feasible","s":"time_limit","r":8.007,"l":0.002,"w":8.18,"n":146,"o":131000,"d":130334.67169733987,"g":0.005078842005039141,"e":0.0030935097552758123,"rf":130596,"rs":"opt"},{"i":"traininstance2","c":"tl_feasible","s":"time_limit","r":8.007,"l":0.037,"w":8.2,"n":34,"o":80569.99999999897,"d":0,"g":1,"e":0.12183235867444955,"rf":71820,"rs":"opt"},{"i":"traininstance6","c":"tl_feasible","s":"time_limit","r":8.003,"l":0.081,"w":8.78,"n":707,"o":29370.000000000375,"d":0,"g":1,"e":0.03817603393426563,"rf":28290,"rs":"opt"},{"i":"trento1","c":"tl_feasible","s":"time_limit","r":8.006,"l":0.096,"w":8.58,"n":0,"o":15310179.000000358,"d":5182758.848055611,"g":0.6614828051288302,"e":1.9502297625951,"rf":5189487,"rs":"opt"},{"i":"triptim1","c":"tl_dual_only","s":"time_limit","r":8.006,"l":0.309,"w":8.55,"n":0,"o":null,"d":-2.029,"g":null,"e":null,"rf":22.8680999999999,"rs":"opt"},{"i":"uccase12","c":"optimal","s":"optimal","r":6.943,"l":0.407,"w":7.53,"n":1,"o":11507.91274131,"d":11507.364245685,"g":0.00004766247688264765,"e":0.00004411765357015684,"rf":11507.4050616,"rs":"opt"},{"i":"uccase9","c":"tl_dual_only","s":"time_limit","r":8.019,"l":0.287,"w":8.48,"n":0,"o":null,"d":4.533300000000004,"g":null,"e":null,"rf":10993.131409,"rs":"opt"},{"i":"uct-subprob","c":"tl_feasible","s":"time_limit","r":8.003,"l":0.015,"w":8.18,"n":2,"o":342,"d":269,"g":0.2134502923976608,"e":0.08917197452229299,"rf":314,"rs":"opt"},{"i":"unitcal_7","c":"tl_feasible","s":"time_limit","r":8.044,"l":0.089,"w":8.31,"n":0,"o":20704721.731522,"d":19587198.867816087,"g":0.053974300074969686,"e":0.05445037386949284,"rf":19635558.244,"rs":"opt"},{"i":"var-smallemery-m6j6","c":"tl_no_bound","s":"time_limit","r":8.032,"l":0.532,"w":8.73,"n":0,"o":null,"d":null,"g":null,"e":null,"rf":-149.37501,"rs":"opt"},{"i":"wachplan","c":"tl_feasible","s":"time_limit","r":8.003,"l":0.054,"w":8.21,"n":101,"o":-8,"d":-9,"g":0.125,"e":0,"rf":-8,"rs":"opt"}];
+  const badgeMap = {
+    optimal: ['b-opt', 'optimal'],
+    infeasible: ['b-inf', 'infeasible'],
+    tl_feasible: ['b-sol', 'tl · feasible'],
+    tl_dual_only: ['b-dual', 'tl · dual'],
+    tl_no_bound: ['b-none', 'tl · none'],
+  };
+  const fmtS = (v) => v < 0.01 ? (v * 1000).toFixed(1) + 'ms' : v.toFixed(2) + 's';
+  const fmtP = (v) => {
+    if (v == null) return '—';
+    const p = v * 100;
+    if (p < 0.01) return '<0.01%';
+    if (p < 10) return p.toFixed(2) + '%';
+    if (p < 1000) return p.toFixed(1) + '%';
+    return Math.round(p).toLocaleString('en-US') + '%';
+  };
+
+  let sortKey = 'i';
+  let sortDir = 1;
+  let allRendered = false;
+
+  function renderAllTable() {
+    const q = (document.getElementById('all-search').value || '').trim().toLowerCase();
+    const cat = document.getElementById('all-cat').value;
+    const rows = ALL_JOBS.filter((j) => (cat === 'all' || j.c === cat) && (!q || j.i.toLowerCase().includes(q)));
+    rows.sort((a, b) => {
+      const av = a[sortKey];
+      const bv = b[sortKey];
+      if (av == null && bv == null) return 0;
+      if (av == null) return 1;
+      if (bv == null) return -1;
+      if (typeof av === 'string') return av.localeCompare(bv) * sortDir;
+      return (av - bv) * sortDir;
+    });
+    document.getElementById('all-count').textContent = rows.length + ' shown';
+    const tbody = document.getElementById('all-tbody');
+    tbody.innerHTML = rows.map((j) => {
+      const [cls, label] = badgeMap[j.c];
+      return '<tr>' +
+        '<td>' + j.i + '</td>' +
+        '<td><span class="badge ' + cls + '">' + label + '</span></td>' +
+        '<td class="num">' + fmtS(j.r) + '</td>' +
+        '<td class="num">' + fmtS(j.l) + '</td>' +
+        '<td class="num">' + j.n.toLocaleString('en-US') + '</td>' +
+        '<td class="num">' + fmtP(j.g) + '</td>' +
+        '<td class="num">' + fmtP(j.e) + '</td>' +
+      '</tr>';
+    }).join('');
+    allRendered = true;
+  }
+
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-tab');
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + target)?.classList.add('active');
+      if (target === 'all' && !allRendered) renderAllTable();
+    });
+  });
+
+  document.getElementById('all-search').addEventListener('input', renderAllTable);
+  document.getElementById('all-cat').addEventListener('change', renderAllTable);
+  document.querySelectorAll('th.sortable').forEach((th) => {
+    th.addEventListener('click', () => {
+      const key = th.getAttribute('data-sort');
+      if (sortKey === key) sortDir *= -1;
+      else { sortKey = key; sortDir = key === 'i' || key === 'c' ? 1 : -1; }
+      renderAllTable();
+    });
+  });
+</script>
+</body>
+</html>

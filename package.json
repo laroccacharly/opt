@@ -1,0 +1,36 @@
+{
+  "name": "opt",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "opt": "./src/cli/index.ts"
+  },
+  "imports": {
+    "#shared": "./shared/index.ts",
+    "#shared/*": "./shared/*.ts",
+    "#queries/*": "./ui/src/queries/*.ts",
+    "#views/*": "./ui/src/views/*.ts"
+  },
+  "scripts": {
+    "opt": "bun ./src/cli/index.ts",
+    "compile": "cmake -S native -B native/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build native/build --target opt",
+    "test": "bun test --timeout 30000",
+    "test:miplib": "OPT_TEST_PATH=\"${OPT_PATH:-$HOME/.opt}\" bun test --timeout 60000 ./tests/miplib/miplib.suite.ts",
+    "lint": "ts-lint"
+  },
+  "dependencies": {
+    "@effect/platform-bun": "4.2.0",
+    "@effect/sql-sqlite-bun": "4.2.0",
+    "@tanstack/charts": "1.5.0",
+    "effect": "4.2.0",
+    "effect-lib": "github:laroccacharly/effect-lib#v0.47.0",
+    "hyparquet": "^1.33.2",
+    "hyparquet-writer": "^0.18.1"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.2",
+    "ts-lint": "github:laroccacharly/ts-lint#v0.16.0"
+  }
+}
